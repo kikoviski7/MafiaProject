@@ -1,0 +1,61 @@
+Interakcija Bodyguard - (Napadnut Role) 💀 ✅ Kada mafioso postane godfather ✅
+Interakcija Bodyguard - (Zasticen Role) 🛡 ✅ (Svi prezivljavaju)
+
+Interakcija Tracker - Transporter ✅ (Tracker ne moze da Trackuje Transportera)
+Interakcija Tracker - (Frameovan Role) 🖼 ✅ (Ako je role frameovan, tracker dobija random osobu)
+ako role nista nije izabrao, pokazivace se kao da jeste. ✅❓
+
+Interakcija Transporter - (Random Role), Veteran 🛡 ✅ (Transporter ne zamenjuje kada poseti veterana)
+
+Interakcija (Role-Blocked Role) 😍 - Veteran 🛡 ✅❓ (Role-blockovan role umire od veterana iako je role-blockovan)
+
+Interakcija (Random Role) 🔁 - (Random Role) (Ako je role transportovan, da li treba da bude role-blockovan? za sad nije ✅❓)
+
+
+Interakcija: 
+Mafioso - (Role1) 
+Vigilante - (Role1) 
+Bodyguard - (Role1) 
+(Ako je role1 napadnut od vise napadaca, 
+role1 je mrtav, Bodyguard je mrtav i jedan nasumicno odabran napadac je mrtav) ✅
+
+
+kada je Mafioso role-blockovan, Godfather napada. Godfather bi trebalo da umre 
+od Bodyguard-a. ✅
+To je zato sto prvo bodyguard ubija Mafioso-u, pa tek onda Mafioso prebacuje
+target na Godfather-a 
+
+Mafioso se pretvara u Godfather-a ako Godfather umre ❌
+ovo treba da se desava kad napadaju: 
+Bodyguard ❌
+Veteran ❌
+
+Transporter ne moze da izabere mrtve za drugi target ❌
+Survivor ne moze da se zastiti ako nema action ❌
+Vigilante baca error ❌
+Transporter prikazuje oba targeta svake noci ❌
+Ako je igrac sprecen, ne oduzima mu se SpecialAction ❌
+Frameovan igrac je frameovan dok ga neko ne proveri/trackuje ❌❓ (za sad je frameovan samo tu noc)❌
+
+__________________________________________________________
+
+N1
+Mafioso - Doctor 🔁💀
+Framer - Survivor 🔁🖼️🛡️
+Doctor 🔁💀 - None
+Veteran - None
+Transporter - Doctor 🔁💀, Survivor 🔁🖼️🛡️
+Survivor 🔁🖼️🛡️ - Survivor 🔁🖼️🛡️
+Tracker - Survivor 🔁🖼️🛡️
+
+__________________________________________________________
+Doctor umire u ovoj interakciji ❌ (Survivor je izabrao samog sebe ali kada ih je transporter zamenio ispalo je da je survivor izabrao doctora)
+
+__________________________________________________________
+Transporter nije trebao biti zasticen + survivor nije mogao da se odbrani ❌
+Transporter ne treba da zameni iako umire od veterana ❌
+__________________________________________________________
+Framer treba da postane mafioso a ne godfather kad godfather umre od veteran ❌
+__________________________________________________________
+testirati transportera da li zamenjuje kako treba svaki noc ❌
+
