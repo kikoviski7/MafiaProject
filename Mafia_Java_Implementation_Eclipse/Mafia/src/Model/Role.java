@@ -6,11 +6,12 @@ public abstract class Role {
 	public String name;
 	public int attack;
 	public int defence;
-	public boolean suspiciousToSheriff;
 	public boolean isFramed = false;
-	public String alignment;
 	public boolean isRoleBlocked = false;
+	public String alignment;
 	public String category;
+	
+	public boolean suspiciousToSheriff;
 	//TODO: da se ovo zove "action", a da postoji metoda koja se zove hasAction koja vraca boolean
 	// da bi kod bio citljiviji
 	public int actionsLeft;

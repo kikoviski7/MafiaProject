@@ -3,8 +3,8 @@ package Model;
 import java.util.ArrayList;
 
 public class Player {
-	public String name;
 	public int number;
+	public String name;
 	public Role role;
 	public boolean isAlive = true;
 	public Player target;
