@@ -80,14 +80,14 @@ window.RoleBuilder.Actions = {
       result[el.dataset.key] = el.type === 'checkbox' ? el.checked : el.value;
     });
     const hiddenGroups = [
-      ['.informationSection', ['infoType','infoScope','corrupted','corruptionMethod','falseInfo']],
+      ['.informationSection', ['infoType', 'infoScope', 'corrupted', 'corruptionMethod', 'falseInfo']],
       ['.infoScopeField', ['infoScope']],
-      ['.targetSelectionFields', ['targetCount','chooser','targetWho','targetRestriction','direction','distance','repeatLimit','repeatCooldown']],
-      ['.triggerTargetFields', ['triggerTargetTeam','triggerTargetCategory']],
+      ['.targetSelectionFields', ['targetCount', 'chooser', 'targetWho', 'targetRestriction', 'direction', 'distance', 'repeatLimit', 'repeatCooldown']],
+      ['.triggerTargetFields', ['triggerTargetTeam', 'triggerTargetCategory']],
       ['.effectDurationField', ['effectDuration']], ['.changeTeamField', ['changeTeam']],
       ['.usesCountField', ['usesCount']], ['.phaseNField', ['phaseN']],
-      ['.neighborFields', ['direction','distance']], ['.targetRestrictionField', ['targetRestriction']],
-      ['.corruptionFields', ['corruptionMethod','falseInfo']]
+      ['.neighborFields', ['direction', 'distance']], ['.targetRestrictionField', ['targetRestriction']],
+      ['.corruptionFields', ['corruptionMethod', 'falseInfo']]
     ];
     hiddenGroups.forEach(([selector, keys]) => {
       const section = card.querySelector(selector);
@@ -100,75 +100,83 @@ window.RoleBuilder.Actions = {
   add() {
     const { container, template } = window.RoleBuilder;
     const fragment = template.content.cloneNode(true);
+
     const card = fragment.querySelector('.action');
+
     card.querySelector('.removeAction').addEventListener('click', () => {
-      card.remove(); this.updateReferences(); window.RoleBuilder.Summary.update();
+      card.remove();
+      this.updateReferences();
+      window.RoleBuilder.Summary.update();
     });
+
     container.appendChild(fragment);
-    this.setup(container.lastElementChild);
+
+    // Koristimo direktnu referencu na kreiranu karticu.
+    this.setup(card);
+
     this.updateReferences();
     window.RoleBuilder.Summary.update();
   },
 
-  
-updateReferences() {
-  const cards = [...window.RoleBuilder.container.querySelectorAll('.action')];
 
-  cards.forEach((card, index) => {
-    card.querySelector('.action-title strong').textContent = `Akcija ${index + 1}`;
+  updateReferences() {
+    const cards = [...window.RoleBuilder.container.querySelectorAll('.action')];
 
-    const chooser = card.querySelector('[data-key="chooser"]');
-    if (!chooser) return;
+    cards.forEach((card, index) => {
+      card.querySelector('.action-title strong').textContent = `Akcija ${index + 1}`;
 
-    const previousValue = chooser.value;
-    const referencedCard = card._targetActionCard;
+      const chooser = card.querySelector('[data-key="chooser"]');
+      if (!chooser) return;
 
-    // Uklanjamo prethodno generisane reference.
-    [...chooser.options].forEach(option => {
-      if (option.value.startsWith('targetAction:')) {
-        option.remove();
-      }
-    });
+      const previousValue = chooser.value;
+      const referencedCard = card._targetActionCard;
 
-    // Dodajemo sve prethodne akcije koje biraju metu.
-    cards.slice(0, index).forEach((previousCard, previousIndex) => {
-      const previousTargetType =
-        previousCard.querySelector('[data-key="targetType"]').value;
+      // Uklanjamo prethodno generisane reference.
+      [...chooser.options].forEach(option => {
+        if (option.value.startsWith('targetAction:')) {
+          option.remove();
+        }
+      });
 
-      if (previousTargetType !== 'chooses') return;
+      // Dodajemo sve prethodne akcije koje biraju metu.
+      cards.slice(0, index).forEach((previousCard, previousIndex) => {
+        const previousTargetType =
+          previousCard.querySelector('[data-key="targetType"]').value;
 
-      const option = document.createElement('option');
-      option.value = `targetAction:${previousIndex + 1}`;
-      option.textContent = `Meta je osoba iz akcije #${previousIndex + 1}`;
+        if (previousTargetType !== 'chooses') return;
 
-      chooser.appendChild(option);
-    });
+        const option = document.createElement('option');
+        option.value = `targetAction:${previousIndex + 1}`;
+        option.textContent = `Meta je osoba iz akcije #${previousIndex + 1}`;
 
-    // Pokušavamo da sačuvamo postojeću referencu.
-    if (previousValue.startsWith('targetAction:')) {
-      const refIndex = cards.indexOf(referencedCard);
+        chooser.appendChild(option);
+      });
 
-      if (
-        refIndex >= 0 &&
-        refIndex < index &&
-        cards[refIndex].querySelector('[data-key="targetType"]').value === 'chooses'
+      // Pokušavamo da sačuvamo postojeću referencu.
+      if (previousValue.startsWith('targetAction:')) {
+        const refIndex = cards.indexOf(referencedCard);
+
+        if (
+          refIndex >= 0 &&
+          refIndex < index &&
+          cards[refIndex].querySelector('[data-key="targetType"]').value === 'chooses'
+        ) {
+          chooser.value = `targetAction:${refIndex + 1}`;
+        } else {
+          chooser.value = 'Igrač';
+          card._targetActionCard = null;
+        }
+      } else if (
+        [...chooser.options].some(option => option.value === previousValue)
       ) {
-        chooser.value = `targetAction:${refIndex + 1}`;
+        chooser.value = previousValue;
       } else {
         chooser.value = 'Igrač';
-        card._targetActionCard = null;
       }
-    } else if (
-      [...chooser.options].some(option => option.value === previousValue)
-    ) {
-      chooser.value = previousValue;
-    } else {
-      chooser.value = 'Igrač';
-    }
 
-    chooser.dispatchEvent(new Event('change'));
-  });
-},
+      chooser.dispatchEvent(new Event('change'));
+    });
+  },
 
 
   getNonTrigger() {

@@ -377,7 +377,9 @@
 
                     <div class="target-group">
 
-                        <div class="target-group-title">Ograničenja izbora</div>
+                        <div class="target-group-title">
+                            Ograničenja izbora
+                        </div>
 
                         <div class="grid two">
 
@@ -460,18 +462,9 @@
                                     <option value="Narator">Narator</option>
                                 </select>
                             </div>
-
                         </div>
-                        <label>Ko bira metu?</label>
-
-                        <select data-key="chooser">
-                            <option value="Igrač">Igrač</option>
-                            <option value="Narator">Narator</option>
-                        </select>
                     </div>
-
                 </div>
-
             </div>
 
 
@@ -497,82 +490,77 @@
                         <label>Koliko izbora nakon toga ne može da odabere istu metu?</label>
                         <input data-key="repeatCooldown" type="number" min="0" placeholder="npr. 1">
                     </div>
-
                 </div>
-
             </div>
 
-        </div>
-        </div>
 
 
+            <!-- INFORMACIJE -->
 
-        <!-- INFORMACIJE -->
+            <div class="subsection informationSection" hidden>
 
-        <div class="subsection informationSection" hidden>
+                <div class="subsection-title">Informacije koje akcija daje</div>
+                <p class="subsection-description">
+                    Definiši koju informaciju akcija dobija i da li ona može biti korumpirana.
+                </p>
 
-            <div class="subsection-title">Informacije koje akcija daje</div>
-            <p class="subsection-description">
-                Definiši koju informaciju akcija dobija i da li ona može biti korumpirana.
-            </p>
+                <div class="grid two">
 
-            <div class="grid two">
+                    <div class="field">
+                        <label>Vrsta informacije</label>
 
-                <div class="field">
-                    <label>Vrsta informacije</label>
-
-                    <select data-key="infoType">
-                        <option>Nema informacije</option>
-                        <option>Broj parova team/category</option>
-                        <option>Uloga mete</option>
-                        <option>Tim mete</option>
-                        <option>Akcije koje meta može da izvrši</option>
-                        <option>Ko je posetio metu</option>
-                        <option>Koga je meta posetila</option>
-                        <option>Koja akcija je izvršena nad metom</option>
-                    </select>
-                </div>
-
-
-                <div class="field infoScopeField" hidden>
-                    <label>O kom team/category ili čemu?</label>
-
-                    <input data-key="infoScope" placeholder="Opciono: preciziraj opseg">
-                </div>
-
-
-                <div class="field full">
-                    <label>Korumpiranje informacije</label>
-
-                    <div class="checks">
-                        <label class="check">
-                            <input type="checkbox" data-key="corrupted">
-                            Informacija može biti lažna / korumpirana
-                        </label>
+                        <select data-key="infoType">
+                            <option>Nema informacije</option>
+                            <option>Broj parova team/category</option>
+                            <option>Uloga mete</option>
+                            <option>Tim mete</option>
+                            <option>Akcije koje meta može da izvrši</option>
+                            <option>Ko je posetio metu</option>
+                            <option>Koga je meta posetila</option>
+                            <option>Koja akcija je izvršena nad metom</option>
+                        </select>
                     </div>
+
+
+                    <div class="field infoScopeField" hidden>
+                        <label>O kom team/category ili čemu?</label>
+
+                        <input data-key="infoScope" placeholder="Opciono: preciziraj opseg">
+                    </div>
+
+
+                    <div class="field full">
+                        <label>Korumpiranje informacije</label>
+
+                        <div class="checks">
+                            <label class="check">
+                                <input type="checkbox" data-key="corrupted">
+                                Informacija može biti lažna / korumpirana
+                            </label>
+                        </div>
+                    </div>
+
+
+                    <div class="field corruptionFields" hidden>
+                        <label>Kako se određuje lažna informacija?</label>
+
+                        <select data-key="corruptionMethod">
+                            <option>Narator određuje</option>
+                            <option>Unapred definisana informacija</option>
+                        </select>
+                    </div>
+
+
+                    <div class="field corruptionFields" hidden>
+                        <label>Lažna informacija / rezultat</label>
+
+                        <input data-key="falseInfo" placeholder="Definiši rezultat ako je unapred određen">
+                    </div>
+
                 </div>
-
-
-                <div class="field corruptionFields" hidden>
-                    <label>Kako se određuje lažna informacija?</label>
-
-                    <select data-key="corruptionMethod">
-                        <option>Narator određuje</option>
-                        <option>Unapred definisana informacija</option>
-                    </select>
-                </div>
-
-
-                <div class="field corruptionFields" hidden>
-                    <label>Lažna informacija / rezultat</label>
-
-                    <input data-key="falseInfo" placeholder="Definiši rezultat ako je unapred određen">
-                </div>
-
             </div>
-        </div>
 
-        </div>
+        </div> <!-- kraj .action -->
 
     </template>
 

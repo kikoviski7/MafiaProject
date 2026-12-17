@@ -41,12 +41,6 @@ window.RoleBuilder.Import = {
       // FAZA 1: Kreiranje svih kartica.
       data.actions.forEach(() => {
         RB.Actions.add();
-        if (
-          action.actionMode !== undefined &&
-          !validActionModes.includes(action.actionMode)
-        ) {
-          throw new Error(`Akcija ${index + 1} ima nepoznat tip aktivacije.`);
-        }
       });
 
       const cards = [...RB.container.querySelectorAll('.action')];
@@ -157,6 +151,15 @@ window.RoleBuilder.Import = {
             `Akcija ${index + 1} referencira akciju koja ne bira metu.`
           );
         }
+      }
+
+      if (
+        action.actionMode !== undefined &&
+        !validActionModes.includes(action.actionMode)
+      ) {
+        throw new Error(
+          `Akcija ${index + 1} ima nepoznat tip aktivacije.`
+        );
       }
 
     });
