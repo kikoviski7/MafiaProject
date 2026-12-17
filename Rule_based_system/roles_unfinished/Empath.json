@@ -1,0 +1,28 @@
+
+{
+  "name": "Empath",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Beskonačno",
+      "targetType": "chooses",
+      "targetWho": "Igrače na susednim mestima",
+      "targetCount": "2",
+      "chooser": "Igrač",
+      "direction": "Levo i desno",
+      "distance": "",
+      "infoType": "Broj parova team/category",
+      "infoScope": "Team",
+      "corrupted": false
+    }
+  ],
+  "buffs": "Saznaje koliko njegovih najbližih živih suseda pripada Evil timu. Mrtvi igrači se preskaču prilikom određivanja suseda.",
+  "debuffs": ""
+}

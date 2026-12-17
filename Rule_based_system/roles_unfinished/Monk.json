@@ -1,0 +1,24 @@
+
+{
+  "name": "Monk",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Sprečavanje",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Sve osim prve noći",
+      "uses": "Beskonačno",
+      "targetType": "chooses",
+      "targetWho": "Žive osim sebe",
+      "targetCount": "1",
+      "chooser": "Igrač",
+      "effectDuration": "Do kraja noći"
+    }
+  ],
+  "buffs": "Izabrani igrač je zaštićen od Demonovog napada tokom te noći.",
+  "debuffs": "Monk ne može da izabere sebe."
+}

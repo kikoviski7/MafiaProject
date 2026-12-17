@@ -1,0 +1,36 @@
+
+{
+  "name": "Slayer",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Sprečavanje",
+      "trigger": false,
+      "triggerEvent": "Izbor mete tokom faze",
+      "phase": "day",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Žive osim sebe",
+      "targetCount": "1",
+      "chooser": "Igrač"
+    },
+    {
+      "type": "Ubistvo",
+      "trigger": true,
+      "triggerEvent": "Target akcije je određeni team ili kategorija",
+      "triggerSourceAction": "targetAction:1",
+      "triggerTargetTeam": "Evil",
+      "triggerTargetCategory": "Demon",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Sve",
+      "targetCount": "1",
+      "chooser": "targetAction:1"
+    }
+  ],
+  "buffs": "Jednom tokom igre, Slayer može javno da proglasi metu. Ako je meta Demon, ona umire. Ako nije Demon, nema efekta.",
+  "debuffs": "Sposobnost može da se iskoristi samo jednom tokom igre."
+}

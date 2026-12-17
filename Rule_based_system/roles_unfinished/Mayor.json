@@ -1,0 +1,30 @@
+
+{
+  "name": "Mayor",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Custom akcija",
+      "trigger": true,
+      "triggerEvent": "Broj živih igrača je određeni broj",
+      "triggerPlayerCount": "3",
+      "uses": "Beskonačno",
+      "targetType": "none"
+    },
+    {
+      "type": "Custom akcija",
+      "trigger": true,
+      "triggerEvent": "Napad na igrača",
+      "triggerTargetWho": "Sebe",
+      "uses": "Beskonačno",
+      "targetType": "chooses",
+      "targetWho": "Sve osim sebe",
+      "targetCount": "1",
+      "chooser": "Narator"
+    }
+  ],
+  "buffs": "Ako su ostala samo tri živa igrača i tokom dana nije bilo pogubljenja, dobri tim pobeđuje. Ako Demon napadne Mayora, narator može odlučiti da umesto njega umre drugi igrač.",
+  "debuffs": "Zamenska smrt nije obavezna. Mayor ne bira igrača koji će umreti umesto njega."
+}

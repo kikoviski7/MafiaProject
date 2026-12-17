@@ -1,0 +1,24 @@
+
+{
+  "name": "Ravenkeeper",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": true,
+      "triggerEvent": "Igrač umire tokom noći",
+      "triggerTargetWho": "Sebe",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Sve",
+      "targetCount": "1",
+      "chooser": "Igrač",
+      "infoType": "Uloga mete",
+      "corrupted": false
+    }
+  ],
+  "buffs": "Ako Ravenkeeper umre tokom noći, može da izabere jednog igrača i sazna njegovu trenutnu ulogu.",
+  "debuffs": "Sposobnost se ne aktivira ako Ravenkeeper umre tokom dana."
+}

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role Builder — Kreiranje uloge</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="eyebrow">Role configuration</div>
+        <h1>Kreiranje uloge</h1>
+        <p>
+            Popuni konfiguraciju jedne uloge. Akcije možeš dodavati koliko god puta želiš.
+            Forma je namenjena definisanju pravila; ne izvršava game logic.
+        </p>
+    </header>
+
+    <main>
+
+        <form id="roleForm">
+
+            <!-- 01 OSNOVNE INFORMACIJE -->
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>01 · Osnovne informacije</h2>
+                        <p>Identitet uloge, pripadnost timu i uslovi pobede.</p>
+                    </div>
+                    <span class="badge">Role</span>
+                </div>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label for="roleName">Ime uloge</label>
+                        <input id="roleName" name="name" placeholder="npr. Investigator">
+                    </div>
+
+                    <div class="field">
+                        <label for="roleTeam">Tim</label>
+                        <select id="roleTeam" name="team" required>
+                            <option value="">Izaberi tim</option>
+                            <option value="Good">Good</option>
+                            <option value="Evil">Evil</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="roleCategory">Kategorija</label>
+                        <select id="roleCategory" name="category" required>
+                            <option value="">Prvo izaberi tim</option>
+                        </select>
+                    </div>
+
+                    <div class="field full">
+                        <label for="winCondition">Uslovi pobede</label>
+                        <input id="winCondition" name="winCondition"
+                            placeholder="Definiši uslove pod kojima uloga pobeđuje...">
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- 02 AKCIJE -->
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>02 · Akcije</h2>
+                        <p>Dodaj parametre za svaku akciju koju uloga poseduje.</p>
+                    </div>
+
+                    <button type="button" class="primary" id="addAction">
+                        ＋ Dodaj akciju
+                    </button>
+                </div>
+
+                <div id="actionsContainer"></div>
+
+                <p class="inline-note">
+                    Svaka akcija predstavlja jednu samostalnu celinu.
+                </p>
+            </section>
+
+
+            <!-- 03 ISTOVREMENE AKCIJE -->
+
+            <section class="panel" id="simultaneousSection" hidden>
+                <div class="panel-head">
+                    <div>
+                        <h2>03 · Istovremeno korišćenje akcija</h2>
+                        <p>Definiši da li uloga može da koristi više akcija istovremeno.</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Da li uloga može da koristi više akcija istovremeno?</label>
+
+                    <div class="checks">
+                        <label class="check">
+                            <input type="radio" name="simultaneous" value="no" checked>
+                            Ne
+                        </label>
+
+                        <label class="check">
+                            <input type="radio" name="simultaneous" value="yes">
+                            Da, sve akcije
+                        </label>
+
+                        <label class="check">
+                            <input type="radio" name="simultaneous" value="conditional">
+                            Samo ako pravila kombinovanja dozvoljavaju
+                        </label>
+                    </div>
+
+                    <span class="hint">
+                        Trigger akcije se ne računaju u ovo ograničenje.
+                    </span>
+                </div>
+            </section>
+
+
+            <!-- 04 BUFFS I DEBUFFS -->
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>04 · Buffs & Debuffs</h2>
+                        <p>Pasivne imunosti i efekti koji se primenjuju bez posete.</p>
+                    </div>
+                </div>
+
+                <div class="grid two">
+
+                    <div class="field">
+                        <label for="buffs">Buffs — imunosti / zaštite</label>
+                        <textarea class="large" id="buffs" name="buffs"
+                            placeholder="npr. Ne može biti ubijen; ne može biti sprečen..."></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="debuffs">Debuffs — pasivni negativni efekti</label>
+                        <textarea class="large" id="debuffs" name="debuffs"
+                            placeholder="npr. Svake druge noći gubi mogućnost glasanja..."></textarea>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- 05 PREGLED ULOGE -->
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>05 · Pregled uloge</h2>
+                        <p>Automatski pregled trenutno unetih podataka.</p>
+                    </div>
+                    <span class="badge" id="summaryActionCount">0 akcija</span>
+                </div>
+
+                <div id="roleSummary">
+                    <p class="summary-empty">Podaci će se pojaviti ovde.</p>
+                </div>
+            </section>
+
+
+            <div class="actionsbar">
+                <button type="button" id="importJson">
+                    Uvezi JSON
+                </button>
+
+                <input type="file" id="importJsonFile" accept=".json,application/json" hidden>
+                <button type="reset">Očisti formu</button>
+                <button type="button" id="downloadJson" class="primary">
+                    Izvezi ulogu kao JSON
+                </button>
+            </div>
+
+        </form>
+    </main>
+
+
+    <!-- ŠABLON AKCIJE -->
+
+    <template id="actionTemplate">
+
+        <div class="action">
+
+            <div class="action-title">
+                <strong>Nova akcija</strong>
+
+                <div style="display:flex;gap:7px;align-items:center">
+                    <span class="badge">Action</span>
+                    <button type="button" class="remove removeAction">Ukloni</button>
+                </div>
+            </div>
+
+
+            <!-- AKTIVACIJA I FAZA -->
+
+            <div class="subsection">
+                <div class="subsection-title">Aktivacija i faza</div>
+                <p class="subsection-description">
+                    Definiši tip akcije, način aktiviranja i kada se akcija može koristiti.
+                </p>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label>Tip akcije</label>
+
+                        <select data-key="type">
+                            <option value="">Izaberi tip</option>
+                            <option>Ućutkivanje</option>
+                            <option>Sprečavanje</option>
+                            <option>Davanje imunosti</option>
+                            <option>Korumpiranje</option>
+                            <option>Naručivanje</option>
+                            <option>Dobijanje informacije</option>
+                            <option>Prerušavanje</option>
+                            <option>Menjanje tima</option>
+                            <option>Menjanje kategorije</option>
+                            <option>Obeležavanje</option>
+                            <option>Menjanje akcije</option>
+                            <option>Otkrivanje uloge</option>
+                            <option>Preskakanje faze</option>
+                            <option>Preusmeravanje</option>
+                            <option>Premeštanje</option>
+                            <option>Glasanje</option>
+                            <option>Dodavanje win condition-a</option>
+                            <option>Custom akcija</option>
+                        </select>
+                    </div>
+
+
+                    <div class="field">
+                        <label>Da li je akcija trigger?</label>
+
+                        <div class="checks">
+                            <label class="check">
+                                <input type="checkbox" data-key="trigger">
+                                Da, aktivira se događajem
+                            </label>
+                        </div>
+                    </div>
+
+
+                    <div class="field triggerFields" hidden>
+                        <label>Trigger event</label>
+
+                        <select data-key="triggerEvent">
+                            <option>Početak faze</option>
+                            <option>Kraj faze</option>
+                            <option>Neko poseti metu aktivne akcije</option>
+                            <option>Neko napadne određenu metu</option>
+                            <option>Neko umre</option>
+                            <option>Meta umre</option>
+                            <option>Target je određeni team ili kategorija</option>
+                            <option>Drugo</option>
+                        </select>
+                    </div>
+
+                    <div class="field triggerTargetFields" hidden>
+                        <label>Team targeta</label>
+                        <select data-key="triggerTargetTeam">
+                            <option value="">Izaberi team</option>
+                            <option>Good</option>
+                            <option>Evil</option>
+                        </select>
+                    </div>
+
+                    <div class="field triggerTargetFields" hidden>
+                        <label>Kategorija targeta</label>
+                        <input data-key="triggerTargetCategory" placeholder="npr. Townsfolk / Demon">
+                    </div>
+
+
+                    <div class="field phaseField">
+                        <label>Faza korišćenja</label>
+
+                        <select data-key="phase">
+                            <option value="">Izaberi fazu</option>
+                            <option>night</option>
+                            <option>discussion</option>
+                            <option>voting phase</option>
+                            <option>Svaka druga faza</option>
+                            <option>Svaka treća faza</option>
+                            <option>Custom</option>
+                        </select>
+                    </div>
+
+
+                    <div class="field phaseRuleField">
+                        <label>Pravilo faze / parnost</label>
+
+                        <select data-key="phaseRule">
+                            <option>Svaki put kada je faza aktivna</option>
+                            <option>Svaka N-ta faza</option>
+                            <option>Sve osim prvih N faza</option>
+                            <option>Svaka parna faza</option>
+                            <option>Svaka neparna faza</option>
+                            <option>Custom</option>
+                        </select>
+                    </div>
+
+
+                    <div class="field phaseNField" hidden>
+                        <label>Vrednost N / broj faza</label>
+                        <input data-key="phaseN" type="number" min="1" placeholder="npr. 2">
+                    </div>
+
+
+                    <div class="field">
+                        <label>Broj korišćenja u toku igre</label>
+
+                        <select data-key="uses">
+                            <option>Jednom</option>
+                            <option>Više puta</option>
+                            <option>Beskonačno</option>
+                        </select>
+                    </div>
+
+
+                    <div class="field usesCountField" hidden>
+                        <label>Koliko puta uloga može da koristi akciju?</label>
+                        <input data-key="usesCount" type="number" min="1" placeholder="npr. 3">
+                    </div>
+
+                    <div class="field effectDurationField" hidden>
+                        <label>Koliko traje efekat akcije?</label>
+                        <input data-key="effectDuration" placeholder="npr. do kraja faze, 2 faze, trajno">
+                    </div>
+
+                    <div class="field changeTeamField" hidden>
+                        <label>U koji tim se menja uloga?</label>
+                        <select data-key="changeTeam">
+                            <option value="">Izaberi tim</option>
+                            <option>Good</option>
+                            <option>Evil</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+
+
+            <!-- BIRANJE METE -->
+
+            <div class="subsection">
+
+                <div class="subsection-title">Biranje mete</div>
+                <p class="subsection-description">
+                    Definiši da li uloga bira metu i koja ograničenja važe prilikom izbora.
+                </p>
+
+                <div class="field">
+                    <label>Da li uloga bira metu?</label>
+
+                    <select data-key="targetType">
+                        <option value="chooses">Da</option>
+                        <option value="none">Ne</option>
+                    </select>
+                </div>
+
+                <div class="targetSelectionFields" hidden>
+
+                    <!-- OGRANIČENJA IZBORA -->
+
+                    <div class="target-group">
+
+                        <div class="target-group-title">Ograničenja izbora</div>
+
+                        <div class="grid two">
+
+                            <div class="field">
+                                <label>Koga može da odabere?</label>
+
+                                <select data-key="targetWho">
+                                    <option>Sve</option>
+                                    <option>Sve osim sebe</option>
+                                    <option>Sebe</option>
+                                    <option>Samo određeni team</option>
+                                    <option>Samo određenu category</option>
+                                    <option>Žive</option>
+                                    <option>Mrtve</option>
+                                    <option>Igrače na susednim mestima</option>
+                                </select>
+                            </div>
+
+                            <div class="field targetRestrictionField" hidden>
+                                <label>Team / category ograničenje</label>
+                                <input data-key="targetRestriction" placeholder="npr. Good / Townsfolk">
+                            </div>
+
+                        </div>
+
+                        <div class="grid two neighborFields" hidden style="margin-top:12px">
+
+                            <div class="field">
+                                <label>Pravac biranja suseda</label>
+
+                                <select data-key="direction">
+                                    <option>Levo</option>
+                                    <option>Desno</option>
+                                    <option>Oba smera</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label>Udaljenost</label>
+                                <input data-key="distance" type="number" min="1" placeholder="npr. 1">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- BROJ META I NACIN IZBORA -->
+
+                    <div class="target-group">
+
+                        <div class="target-group-title">Broj meta i način izbora</div>
+
+                        <div class="grid">
+
+                            <div class="field">
+                                <label>Koliko meta uloga mora da odabere?</label>
+                                <input data-key="targetCount" type="number" min="1" placeholder="npr. 1">
+                            </div>
+
+                            <div class="field">
+                                <label>Da li igrač može da preskoči akciju?</label>
+
+                                <select data-key="actionMode">
+                                    <option value="active" selected>Da — aktivna akcija</option>
+                                    <option value="passive">Ne — pasivna akcija</option>
+                                </select>
+
+                                <span class="hint">
+                                    Aktivna akcija može biti preskočena odlukom igrača.
+                                    Pasivna akcija se izvršava bez mogućnosti preskakanja.
+                                </span>
+                            </div>
+
+                            <div class="field chooserField">
+                                <label>Ko bira metu?</label>
+
+                                <select data-key="chooser">
+                                    <option value="Igrač">Igrač</option>
+                                    <option value="Narator">Narator</option>
+                                </select>
+                            </div>
+
+                        </div>
+                        <label>Ko bira metu?</label>
+
+                        <select data-key="chooser">
+                            <option value="Igrač">Igrač</option>
+                            <option value="Narator">Narator</option>
+                        </select>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- OGRANICENJE PONAVLJANJA METE -->
+
+            <div class="target-group">
+
+                <div class="target-group-title">Ograničenje ponavljanja mete</div>
+
+                <p class="subsection-description">
+                    Definiši koliko puta zaredom ista meta može biti izabrana
+                    i koliko narednih izbora ta meta mora biti isključena.
+                </p>
+
+                <div class="grid two">
+
+                    <div class="field">
+                        <label>Koliko puta zaredom može da odabere istu metu?</label>
+                        <input data-key="repeatLimit" type="number" min="0" placeholder="npr. 2">
+                    </div>
+
+                    <div class="field">
+                        <label>Koliko izbora nakon toga ne može da odabere istu metu?</label>
+                        <input data-key="repeatCooldown" type="number" min="0" placeholder="npr. 1">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+        </div>
+
+
+
+        <!-- INFORMACIJE -->
+
+        <div class="subsection informationSection" hidden>
+
+            <div class="subsection-title">Informacije koje akcija daje</div>
+            <p class="subsection-description">
+                Definiši koju informaciju akcija dobija i da li ona može biti korumpirana.
+            </p>
+
+            <div class="grid two">
+
+                <div class="field">
+                    <label>Vrsta informacije</label>
+
+                    <select data-key="infoType">
+                        <option>Nema informacije</option>
+                        <option>Broj parova team/category</option>
+                        <option>Uloga mete</option>
+                        <option>Tim mete</option>
+                        <option>Akcije koje meta može da izvrši</option>
+                        <option>Ko je posetio metu</option>
+                        <option>Koga je meta posetila</option>
+                        <option>Koja akcija je izvršena nad metom</option>
+                    </select>
+                </div>
+
+
+                <div class="field infoScopeField" hidden>
+                    <label>O kom team/category ili čemu?</label>
+
+                    <input data-key="infoScope" placeholder="Opciono: preciziraj opseg">
+                </div>
+
+
+                <div class="field full">
+                    <label>Korumpiranje informacije</label>
+
+                    <div class="checks">
+                        <label class="check">
+                            <input type="checkbox" data-key="corrupted">
+                            Informacija može biti lažna / korumpirana
+                        </label>
+                    </div>
+                </div>
+
+
+                <div class="field corruptionFields" hidden>
+                    <label>Kako se određuje lažna informacija?</label>
+
+                    <select data-key="corruptionMethod">
+                        <option>Narator određuje</option>
+                        <option>Unapred definisana informacija</option>
+                    </select>
+                </div>
+
+
+                <div class="field corruptionFields" hidden>
+                    <label>Lažna informacija / rezultat</label>
+
+                    <input data-key="falseInfo" placeholder="Definiši rezultat ako je unapred određen">
+                </div>
+
+            </div>
+        </div>
+
+        </div>
+
+    </template>
+
+
+    <script src="js/targets.js" defer></script>
+    <script src="js/triggers.js" defer></script>
+    <script src="js/actions.js" defer></script>
+    <script src="js/summary.js" defer></script>
+    <script src="js/import.js" defer></script>
+    <script src="js/export.js" defer></script>
+    <script src="js/main.js" defer></script>
+
+</body>
+
+</html>

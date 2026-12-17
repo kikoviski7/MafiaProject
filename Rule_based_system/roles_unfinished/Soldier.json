@@ -1,0 +1,22 @@
+
+{
+  "name": "Soldier",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Sprečavanje",
+      "trigger": false,
+      "triggerEvent": "Napad na igrača",
+      "uses": "Beskonačno",
+      "effectDuration": "Trajno",
+      "targetType": "chooses",
+      "targetWho": "Sebe",
+      "targetCount": "1",
+      "chooser": "Igrač"
+    }
+  ],
+  "buffs": "Demon ne može da ubije Soldiera svojim napadom.",
+  "debuffs": "Zaštita važi samo protiv Demonovih napada. Drugi izvori smrti mogu ubiti Soldiera."
+}

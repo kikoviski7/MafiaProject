@@ -1,0 +1,26 @@
+
+{
+  "name": "Fortune Teller",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Beskonačno",
+      "targetType": "chooses",
+      "targetWho": "Sve",
+      "targetCount": "2",
+      "chooser": "Igrač",
+      "infoType": "Da li je meta određeni team ili kategorija",
+      "infoScope": "Category",
+      "corrupted": false
+    }
+  ],
+  "buffs": "Saznaje da li je bar jedan od dva izabrana igrača Demon. Jedan igrač je Red Herring i uvek daje pozitivan odgovor kada je izabran, bez obzira na svoju stvarnu ulogu.",
+  "debuffs": ""
+}

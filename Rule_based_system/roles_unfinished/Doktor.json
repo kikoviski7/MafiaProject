@@ -1,0 +1,41 @@
+{
+  "name": "Doktor",
+  "team": "Good",
+  "category": "",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Davanje imunosti",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Beskonačno",
+      "effectDuration": "do kraja faze",
+      "targetType": "chooses",
+      "targetWho": "Sve osim sebe",
+      "targetCount": "1",
+      "chooser": "Igrač",
+      "repeatLimit": "1",
+      "repeatCooldown": "1"
+    },
+    {
+      "type": "Davanje imunosti",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "effectDuration": "do kraja faze",
+      "targetType": "chooses",
+      "targetWho": "Sebe",
+      "targetCount": "1",
+      "chooser": "Igrač",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    }
+  ],
+  "buffs": "",
+  "debuffs": "",
+  "simultaneous": "no"
+}

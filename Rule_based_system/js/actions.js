@@ -1,0 +1,178 @@
+// Kreiranje, sinhronizacija i citanje akcija.
+window.RoleBuilder = window.RoleBuilder || {};
+window.RoleBuilder.Actions = {
+  setup(card) {
+    const type = card.querySelector('[data-key="type"]');
+    const uses = card.querySelector('[data-key="uses"]');
+    const usesCountField = card.querySelector('.usesCountField');
+    const phaseRule = card.querySelector('[data-key="phaseRule"]');
+    const phaseNField = card.querySelector('.phaseNField');
+    const informationSection = card.querySelector('.informationSection');
+    const corrupted = card.querySelector('[data-key="corrupted"]');
+    const corruptionFields = card.querySelectorAll('.corruptionFields');
+    const infoType = card.querySelector('[data-key="infoType"]');
+    const infoScopeField = card.querySelector('.infoScopeField');
+    const effectDurationField = card.querySelector('.effectDurationField');
+    const changeTeamField = card.querySelector('.changeTeamField');
+
+    function syncInfoScope() {
+      infoScopeField.hidden = infoType.value !== 'Broj parova team/category';
+      if (infoScopeField.hidden) card.querySelector('[data-key="infoScope"]').value = '';
+    }
+    function syncInformation() {
+      const show = type.value === 'Dobijanje informacije';
+      informationSection.hidden = !show;
+      if (!show) corrupted.checked = false;
+      syncCorruption();
+      window.RoleBuilder.Summary.update();
+    }
+    function syncCorruption() {
+      const show = type.value === 'Dobijanje informacije' && corrupted.checked;
+      corruptionFields.forEach(field => field.hidden = !show);
+      if (!show) {
+        card.querySelector('[data-key="corruptionMethod"]').value = 'Narator određuje';
+        card.querySelector('[data-key="falseInfo"]').value = '';
+      }
+    }
+    function syncSpecificFields() {
+      effectDurationField.hidden = !type.value || type.value === 'Dobijanje informacije';
+      changeTeamField.hidden = type.value !== 'Menjanje tima';
+      if (effectDurationField.hidden) card.querySelector('[data-key="effectDuration"]').value = '';
+      if (changeTeamField.hidden) card.querySelector('[data-key="changeTeam"]').value = '';
+    }
+    function syncUses() {
+      usesCountField.hidden = uses.value !== 'Više puta';
+      if (usesCountField.hidden) card.querySelector('[data-key="usesCount"]').value = '';
+      window.RoleBuilder.Summary.update();
+    }
+
+    type.addEventListener('change', () => {
+      syncInformation(); syncSpecificFields(); window.RoleBuilder.Summary.update();
+    });
+    uses.addEventListener('change', syncUses);
+    phaseRule.addEventListener('change', () => this.syncPhaseRule(card));
+    corrupted.addEventListener('change', syncCorruption);
+    infoType.addEventListener('change', () => { syncInfoScope(); window.RoleBuilder.Summary.update(); });
+    card.querySelectorAll('[data-key]').forEach(el => {
+      el.addEventListener('input', () => window.RoleBuilder.Summary.update());
+      el.addEventListener('change', () => window.RoleBuilder.Summary.update());
+    });
+
+    window.RoleBuilder.Triggers.setup(card);
+    window.RoleBuilder.Targets.setup(card);
+    syncInformation(); syncInfoScope(); syncSpecificFields(); syncUses();
+    this.syncPhaseRule(card);
+  },
+
+  syncPhaseRule(card) {
+    const trigger = card.querySelector('[data-key="trigger"]');
+    const phaseRule = card.querySelector('[data-key="phaseRule"]');
+    const field = card.querySelector('.phaseNField');
+    const needsNumber = ['Svaka N-ta faza', 'Sve osim prvih N faza'].includes(phaseRule.value);
+    field.hidden = trigger.checked || !needsNumber;
+    if (field.hidden) card.querySelector('[data-key="phaseN"]').value = '';
+    window.RoleBuilder.Summary.update();
+  },
+
+  read(card) {
+    const result = {};
+    card.querySelectorAll('[data-key]').forEach(el => {
+      result[el.dataset.key] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    const hiddenGroups = [
+      ['.informationSection', ['infoType','infoScope','corrupted','corruptionMethod','falseInfo']],
+      ['.infoScopeField', ['infoScope']],
+      ['.targetSelectionFields', ['targetCount','chooser','targetWho','targetRestriction','direction','distance','repeatLimit','repeatCooldown']],
+      ['.triggerTargetFields', ['triggerTargetTeam','triggerTargetCategory']],
+      ['.effectDurationField', ['effectDuration']], ['.changeTeamField', ['changeTeam']],
+      ['.usesCountField', ['usesCount']], ['.phaseNField', ['phaseN']],
+      ['.neighborFields', ['direction','distance']], ['.targetRestrictionField', ['targetRestriction']],
+      ['.corruptionFields', ['corruptionMethod','falseInfo']]
+    ];
+    hiddenGroups.forEach(([selector, keys]) => {
+      const section = card.querySelector(selector);
+      if (section && section.hidden) keys.forEach(key => delete result[key]);
+    });
+    if (result.trigger) { delete result.phase; delete result.phaseRule; delete result.phaseN; }
+    return result;
+  },
+
+  add() {
+    const { container, template } = window.RoleBuilder;
+    const fragment = template.content.cloneNode(true);
+    const card = fragment.querySelector('.action');
+    card.querySelector('.removeAction').addEventListener('click', () => {
+      card.remove(); this.updateReferences(); window.RoleBuilder.Summary.update();
+    });
+    container.appendChild(fragment);
+    this.setup(container.lastElementChild);
+    this.updateReferences();
+    window.RoleBuilder.Summary.update();
+  },
+
+  
+updateReferences() {
+  const cards = [...window.RoleBuilder.container.querySelectorAll('.action')];
+
+  cards.forEach((card, index) => {
+    card.querySelector('.action-title strong').textContent = `Akcija ${index + 1}`;
+
+    const chooser = card.querySelector('[data-key="chooser"]');
+    if (!chooser) return;
+
+    const previousValue = chooser.value;
+    const referencedCard = card._targetActionCard;
+
+    // Uklanjamo prethodno generisane reference.
+    [...chooser.options].forEach(option => {
+      if (option.value.startsWith('targetAction:')) {
+        option.remove();
+      }
+    });
+
+    // Dodajemo sve prethodne akcije koje biraju metu.
+    cards.slice(0, index).forEach((previousCard, previousIndex) => {
+      const previousTargetType =
+        previousCard.querySelector('[data-key="targetType"]').value;
+
+      if (previousTargetType !== 'chooses') return;
+
+      const option = document.createElement('option');
+      option.value = `targetAction:${previousIndex + 1}`;
+      option.textContent = `Meta je osoba iz akcije #${previousIndex + 1}`;
+
+      chooser.appendChild(option);
+    });
+
+    // Pokušavamo da sačuvamo postojeću referencu.
+    if (previousValue.startsWith('targetAction:')) {
+      const refIndex = cards.indexOf(referencedCard);
+
+      if (
+        refIndex >= 0 &&
+        refIndex < index &&
+        cards[refIndex].querySelector('[data-key="targetType"]').value === 'chooses'
+      ) {
+        chooser.value = `targetAction:${refIndex + 1}`;
+      } else {
+        chooser.value = 'Igrač';
+        card._targetActionCard = null;
+      }
+    } else if (
+      [...chooser.options].some(option => option.value === previousValue)
+    ) {
+      chooser.value = previousValue;
+    } else {
+      chooser.value = 'Igrač';
+    }
+
+    chooser.dispatchEvent(new Event('change'));
+  });
+},
+
+
+  getNonTrigger() {
+    return [...window.RoleBuilder.container.querySelectorAll('.action')]
+      .filter(card => !card.querySelector('[data-key="trigger"]').checked);
+  }
+};

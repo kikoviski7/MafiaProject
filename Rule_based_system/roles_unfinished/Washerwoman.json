@@ -1,0 +1,25 @@
+
+{
+  "name": "Washerwoman",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Samo prve noći",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Sve",
+      "targetCount": "2",
+      "chooser": "Narator",
+      "infoType": "Uloga mete",
+      "corrupted": false
+    }
+  ],
+  "buffs": "Saznaje jednu Townsfolk ulogu i dobija informaciju da je jedan od dva izabrana igrača ta uloga.",
+  "debuffs": ""
+}

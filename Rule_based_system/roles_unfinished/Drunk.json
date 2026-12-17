@@ -1,0 +1,23 @@
+
+{
+  "name": "Drunk",
+  "team": "Good",
+  "category": "Outsider",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Beskonačno",
+      "targetType": "none",
+      "chooser": "Narator",
+      "infoType": "Informacije njegove zamišljene uloge",
+      "corrupted": true
+    }
+  ],
+  "buffs": "Drunk ne zna da je Drunk. Umesto toga, smatra da ima neku Townsfolk ulogu. Njegova sposobnost ne funkcioniše ispravno, a informacije koje dobija su nepouzdane.",
+  "debuffs": "Drunk ne može znati da je Drunk."
+}

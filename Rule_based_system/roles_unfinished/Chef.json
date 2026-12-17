@@ -1,0 +1,23 @@
+
+{
+  "name": "Chef",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Samo prve noći",
+      "uses": "Jednom",
+      "targetType": "none",
+      "infoType": "Broj parova team/category",
+      "infoScope": "Team",
+      "corrupted": false
+    }
+  ],
+  "buffs": "Saznaje broj parova zlih igrača koji sede jedan pored drugog. Igrači na krajevima kruga smatraju se susedima.",
+  "debuffs": ""
+}

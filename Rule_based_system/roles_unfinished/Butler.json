@@ -1,0 +1,36 @@
+
+{
+  "name": "Butler",
+  "team": "Good",
+  "category": "Outsider",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Postavljanje ograničenja",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Beskonačno",
+      "targetType": "chooses",
+      "targetWho": "Žive osim sebe",
+      "targetCount": "1",
+      "chooser": "Igrač",
+      "effectDuration": "Do kraja sledećeg dana"
+    },
+    {
+      "type": "Sprečavanje",
+      "trigger": true,
+      "triggerEvent": "Izabrana meta ne glasa",
+      "triggerSourceAction": "targetAction:1",
+      "uses": "Beskonačno",
+      "targetType": "chooses",
+      "targetWho": "Sebe",
+      "targetCount": "1",
+      "chooser": "Igrač",
+      "effectDuration": "Do kraja dana"
+    }
+  ],
+  "buffs": "Butler može glasati samo ako njegov izabrani igrač takođe glasa. Izbor se obnavlja svake noći.",
+  "debuffs": "Butler ne može izabrati sebe."
+}

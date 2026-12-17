@@ -1,0 +1,80 @@
+// Generisanje zivog pregleda unetih podataka.
+window.RoleBuilder = window.RoleBuilder || {};
+window.RoleBuilder.Summary = {
+  update() {
+    const RB = window.RoleBuilder;
+    const form = RB.form;
+    const actions = [...RB.container.querySelectorAll('.action')];
+    const nonTrigger = RB.Actions.getNonTrigger();
+    const summary = document.getElementById('roleSummary');
+    document.getElementById('simultaneousSection').hidden = nonTrigger.length <= 1;
+    document.getElementById('summaryActionCount').textContent = `${actions.length} akcija`;
+    summary.innerHTML = '';
+
+    const addSection = (heading, values) => {
+      const section = document.createElement('section');
+      section.className = 'summary-section';
+      const h = document.createElement('h3'); h.textContent = heading; section.appendChild(h);
+      const list = document.createElement('ul'); list.className = 'summary-list';
+      values.forEach(([label, value]) => {
+        if (value === undefined || value === null || value === '') return;
+        const li = document.createElement('li');
+        li.textContent = `${label}: ${value === true ? 'Da' : value === false ? 'Ne' : value}`;
+        list.appendChild(li);
+      });
+      if (!list.children.length) {
+        const p = document.createElement('p'); p.className = 'summary-empty'; p.textContent = 'Nije definisano.'; section.appendChild(p);
+      } else section.appendChild(list);
+      summary.appendChild(section);
+    };
+
+    addSection('Osnovne informacije', [
+      ['Ime uloge', document.getElementById('roleName').value], ['Tim', RB.roleTeam.value],
+      ['Kategorija', RB.roleCategory.value], ['Uslovi pobede', document.getElementById('winCondition').value]
+    ]);
+
+    if (nonTrigger.length > 1) {
+      const choice = form.querySelector('[name="simultaneous"]:checked')?.value || 'no';
+      const labels = { no: 'Ne', yes: 'Da, sve akcije', conditional: 'Samo ako pravila kombinovanja dozvoljavaju' };
+      addSection('Istovremeno korišćenje akcija', [['Više akcija istovremeno', labels[choice]]]);
+    }
+
+    const actionSection = document.createElement('section');
+    actionSection.className = 'summary-section';
+    const title = document.createElement('h3'); title.textContent = `Akcije (${actions.length})`; actionSection.appendChild(title);
+    if (!actions.length) {
+      const empty = document.createElement('p'); empty.className = 'summary-empty'; empty.textContent = 'Nema dodatih akcija.'; actionSection.appendChild(empty);
+    }
+    actions.forEach((card, index) => {
+      const a = RB.Actions.read(card);
+      const box = document.createElement('div'); box.className = 'summary-card';
+      const strong = document.createElement('strong'); strong.textContent = `Akcija ${index + 1}: ${a.type || 'Tip nije izabran'}`; box.appendChild(strong);
+      const list = document.createElement('ul'); list.className = 'summary-list';
+      const entries = [
+        ['Trigger', a.trigger], ['Trigger event', a.triggerEvent], ['Team targeta', a.triggerTargetTeam],
+        ['Kategorija targeta', a.triggerTargetCategory], ['Faza korišćenja', a.phase], ['Pravilo faze', a.phaseRule],
+        ['Broj faza (N)', a.phaseN], ['Broj korišćenja', a.uses], ['Maksimalan broj korišćenja', a.usesCount],
+        ['Trajanje efekta akcije', a.effectDuration], ['Novi tim uloge', a.changeTeam], ['Tip biranja mete', a.targetType],
+        ['Broj meta', a.targetCount], ['Ko bira', a.chooser], ['Koga može da odabere', a.targetWho],
+        ['Tip akcije', a.actionMode === 'passive' ? 'Pasivna' : 'Aktivna'],
+        ['Team / category ograničenje', a.targetRestriction], ['Pravac biranja suseda', a.direction],
+        ['Udaljenost', a.distance], ['Limit ponavljanja iste mete', a.repeatLimit],
+        ['Broj narednih zabrana', a.repeatCooldown]
+      ];
+      if (a.targetType && a.targetType.startsWith('targetAction:')) {
+        entries.push(['Target akcije', `#${a.targetType.replace('targetAction:', '')}`]);
+      }
+      if (a.type === 'Dobijanje informacije') entries.push(
+        ['Vrsta informacije', a.infoType], ['Opseg informacije', a.infoScope],
+        ['Informacija može biti korumpirana', a.corrupted], ['Način korumpiranja', a.corruptionMethod], ['Lažna informacija', a.falseInfo]
+      );
+      entries.forEach(([label, value]) => {
+        if (value === undefined || value === null || value === '') return;
+        const li = document.createElement('li'); li.textContent = `${label}: ${value === true ? 'Da' : value === false ? 'Ne' : value}`; list.appendChild(li);
+      });
+      box.appendChild(list); actionSection.appendChild(box);
+    });
+    summary.appendChild(actionSection);
+    addSection('Buffs & Debuffs', [['Buffs', document.getElementById('buffs').value], ['Debuffs', document.getElementById('debuffs').value]]);
+  }
+};

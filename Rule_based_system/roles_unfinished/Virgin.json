@@ -1,0 +1,31 @@
+
+{
+  "name": "Virgin",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Sprečavanje",
+      "trigger": true,
+      "triggerEvent": "Igrač nominuje ovu ulogu",
+      "uses": "Jednom",
+      "targetType": "none"
+    },
+    {
+      "type": "Pogubljenje",
+      "trigger": true,
+      "triggerEvent": "Nominator je određeni team ili kategorija",
+      "triggerSourceAction": "targetAction:1",
+      "triggerTargetTeam": "Good",
+      "triggerTargetCategory": "Townsfolk",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Igrača koji je pokrenuo trigger",
+      "targetCount": "1",
+      "chooser": "Narator"
+    }
+  ],
+  "buffs": "Prvi put kada je Virgin nominovan tokom dana, ako je nominator Townsfolk, on se odmah pogubljuje.",
+  "debuffs": "Sposobnost se aktivira samo prilikom prve nominacije Virgინa."
+}
