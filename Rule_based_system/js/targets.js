@@ -99,7 +99,11 @@ window.RoleBuilder.Targets = {
       syncWho();
     }
 
-    targetType.addEventListener('change', syncType);
+    targetType.addEventListener('change', () => {
+      syncType();
+      // Naredne akcije nude "Meta je osoba iz akcije #n" samo za akcije koje biraju metu.
+      window.RoleBuilder.Actions.updateReferences();
+    });
     targetWho.addEventListener('change', syncWho);
 
     targetCount.addEventListener('input', () => {
