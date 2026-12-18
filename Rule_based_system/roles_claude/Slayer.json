@@ -1,0 +1,26 @@
+{
+  "name": "Slayer",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Custom akcija",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "discussion",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "effectDuration": "Trajno",
+      "targetType": "chooses",
+      "targetWho": "Sve",
+      "targetCount": "1",
+      "actionMode": "active",
+      "chooser": "Igrač",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    }
+  ],
+  "buffs": "Jednom u igri, danju, javno bira igrača: ako je meta Demon, umire.",
+  "debuffs": "Ako meta nije Demon, ništa se ne dešava, a sposobnost je potrošena."
+}

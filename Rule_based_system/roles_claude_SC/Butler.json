@@ -1,0 +1,40 @@
+{
+  "name": "Butler",
+  "team": "Good",
+  "category": "Outsider",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Obeležavanje",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Beskonačno",
+      "effectDuration": "do kraja sledećeg dana",
+      "targetType": "chooses",
+      "targetWho": "Sve osim sebe",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Igrač",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    },
+    {
+      "type": "Sprečavanje",
+      "trigger": true,
+      "triggerEvent": "Drugo",
+      "uses": "Beskonačno",
+      "effectDuration": "do kraja faze",
+      "targetType": "chooses",
+      "targetWho": "Sebe",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    }
+  ],
+  "buffs": "Akcija #1: svake noći Butler bira gospodara (ne sebe). Akcija #2 (trigger Drugo = gospodar iz akcije #1 ne glasa za trenutnu nominaciju): Butler ne sme da glasa za tu nominaciju.",
+  "debuffs": "Butler može da glasa samo ako i njegov gospodar glasa. Ne može izabrati sebe. Mora izabrati gospodara svake noći."
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Mayor",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom. Ako su na kraju dana živa tačno 3 igrača (uključujući Mayora) i tog dana niko nije pogubljen, dobri tim pobeđuje.",
+  "actions": [
+    {
+      "type": "Preusmeravanje",
+      "trigger": true,
+      "triggerEvent": "Neko napadne određenu metu",
+      "uses": "Beskonačno",
+      "effectDuration": "do kraja faze",
+      "targetType": "chooses",
+      "targetWho": "Sve osim sebe",
+      "targetCount": "1",
+      "actionMode": "active",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    }
+  ],
+  "buffs": "Ako Demon napadne Mayora noću, narator može (nije obavezno) da napad prebaci na drugog igrača.",
+  "debuffs": ""
+}

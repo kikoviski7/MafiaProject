@@ -1,0 +1,43 @@
+{
+  "name": "Drunk",
+  "team": "Good",
+  "category": "Outsider",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Prerušavanje",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "effectDuration": "Trajno",
+      "targetType": "chooses",
+      "targetWho": "Sebe",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    },
+    {
+      "type": "Korumpiranje",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "effectDuration": "Trajno",
+      "targetType": "chooses",
+      "targetWho": "Sebe",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    }
+  ],
+  "buffs": "Akcija #1: na početku igre narator Drunku dodeljuje lažnu Townsfolk ulogu (koja nije u igri). Drunk misli da je to njegova uloga. Akcija #2: Drunk je trajno korumpiran, pa sve akcije njegove lažne uloge ne rade, a informacije koje dobija mogu biti lažne.",
+  "debuffs": "Drunk ne zna da je Drunk. Narator ga budi i vodi kao da je lažna uloga.",
+  "simultaneous": "yes"
+}

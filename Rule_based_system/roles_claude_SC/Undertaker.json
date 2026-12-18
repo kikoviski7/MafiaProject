@@ -1,0 +1,28 @@
+{
+  "name": "Undertaker",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Sve osim prvih N faza",
+      "phaseN": "1",
+      "uses": "Beskonačno",
+      "targetType": "chooses",
+      "targetWho": "Mrtve",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": "",
+      "infoType": "Uloga mete",
+      "corrupted": false
+    }
+  ],
+  "buffs": "Svake noći osim prve saznaje ulogu igrača koji je pogubljen tog dana. Narator uvek bira baš pogubljenog igrača, ne bilo kog mrtvog.",
+  "debuffs": "Ako tog dana nije bilo pogubljenja, ne dobija informaciju. Smrt noću se ne računa."
+}

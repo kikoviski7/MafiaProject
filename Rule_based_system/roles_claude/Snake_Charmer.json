@@ -1,0 +1,26 @@
+{
+  "name": "Snake Charmer",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Custom akcija",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Beskonačno",
+      "effectDuration": "Trajno",
+      "targetType": "chooses",
+      "targetWho": "Žive",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Igrač",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    }
+  ],
+  "buffs": "Svake noći bira živog igrača. Ako je meta Demon, menjaju uloge i timove: Snake Charmer postaje Evil Demon, a bivši Demon postaje Good Snake Charmer i trajno je korumpiran.",
+  "debuffs": "Posle zamene novi Snake Charmer više ne radi, jer je korumpiran."
+}

@@ -1,0 +1,48 @@
+{
+  "name": "Fortune Teller",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Obeležavanje",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "effectDuration": "Trajno",
+      "targetType": "chooses",
+      "targetWho": "Samo određeni team",
+      "targetRestriction": "Good",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    },
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Beskonačno",
+      "targetType": "chooses",
+      "targetWho": "Sve",
+      "targetCount": "2",
+      "actionMode": "passive",
+      "chooser": "Igrač",
+      "repeatLimit": "",
+      "repeatCooldown": "",
+      "infoType": "Broj parova team/category",
+      "infoScope": "Demon: da li je bar jedna od dve mete Demon (da/ne)",
+      "corrupted": true,
+      "corruptionMethod": "Unapred definisana informacija",
+      "falseInfo": "Igrač obeležen u akciji #1 (Red Herring) uvek daje odgovor DA"
+    }
+  ],
+  "buffs": "Akcija #1: prve noći narator tajno obeležava jednog dobrog igrača kao Red Herring. Akcija #2: svake noći Fortune Teller bira dva igrača i saznaje da li je bar jedan od njih Demon. Ako je među izabranima Red Herring, odgovor je DA.",
+  "debuffs": "Red Herring može biti i sam Fortune Teller.",
+  "simultaneous": "yes"
+}

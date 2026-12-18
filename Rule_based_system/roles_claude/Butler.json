@@ -1,0 +1,26 @@
+{
+  "name": "Butler",
+  "team": "Good",
+  "category": "Outsider",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Glasanje",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Beskonačno",
+      "effectDuration": "do kraja sledećeg dana",
+      "targetType": "chooses",
+      "targetWho": "Sve osim sebe",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Igrač",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    }
+  ],
+  "buffs": "",
+  "debuffs": "Sledećeg dana Butler sme da glasa samo ako za istu nominaciju glasa i njegov gospodar (meta)."
+}

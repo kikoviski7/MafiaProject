@@ -1,0 +1,26 @@
+{
+  "name": "Drunk",
+  "team": "Good",
+  "category": "Outsider",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Korumpiranje",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "effectDuration": "Trajno",
+      "targetType": "chooses",
+      "targetWho": "Sebe",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    }
+  ],
+  "buffs": "",
+  "debuffs": "Drunk misli da je neki Townsfolk (narator bira kojeg) i igra tu ulogu, ali je trajno korumpiran: njegove akcije ne rade, a informacije mogu biti lažne."
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Virgin",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Custom akcija",
+      "trigger": true,
+      "triggerEvent": "Drugo",
+      "uses": "Jednom",
+      "effectDuration": "Trajno",
+      "targetType": "none",
+      "actionMode": "passive"
+    }
+  ],
+  "buffs": "Prvi put kada je nominovan: ako je nominator Townsfolk, nominator se odmah pogubljuje.",
+  "debuffs": "Računa se samo prva nominacija."
+}

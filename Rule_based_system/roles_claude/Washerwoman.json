@@ -1,0 +1,27 @@
+{
+  "name": "Washerwoman",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Sve osim sebe",
+      "targetCount": "2",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": "",
+      "infoType": "Uloga mete",
+      "corrupted": false
+    }
+  ],
+  "buffs": "Prve noći narator bira dva igrača, od kojih je bar jedan Townsfolk, i pokazuje tu Townsfolk ulogu. Saznaje se uloga samo jedne mete, a ne kaže se koje.",
+  "debuffs": ""
+}

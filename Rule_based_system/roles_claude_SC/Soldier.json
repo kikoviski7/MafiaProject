@@ -1,0 +1,24 @@
+{
+  "name": "Soldier",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Davanje imunosti",
+      "trigger": true,
+      "triggerEvent": "Neko napadne određenu metu",
+      "uses": "Beskonačno",
+      "effectDuration": "Trajno",
+      "targetType": "chooses",
+      "targetWho": "Sebe",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    }
+  ],
+  "buffs": "Kad god Demon napadne Soldiera, napad nema efekta.",
+  "debuffs": "Trigger važi samo kad je napadnuta meta sam Soldier, a napadač Demon. Pogubljenje i drugi izvori smrti mogu da ubiju Soldiera."
+}

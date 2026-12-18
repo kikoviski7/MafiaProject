@@ -1,0 +1,46 @@
+{
+  "name": "Washerwoman",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Samo određenu category",
+      "targetRestriction": "Townsfolk",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": "",
+      "infoType": "Uloga mete",
+      "corrupted": false
+    },
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Sve osim sebe",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": "",
+      "infoType": "Nema informacije",
+      "corrupted": false
+    }
+  ],
+  "buffs": "Prve noći narator pokazuje dva igrača (mete akcija #1 i #2) i jednu Townsfolk ulogu. Akcija #1 je pravi Townsfolk čija se uloga pokazuje, akcija #2 je mamac (bilo ko osim mete #1). Igrač ne zna koji je od ta dva igrača pravi.",
+  "debuffs": "Ne bira mete, sve određuje narator. Dešava se samo prve noći.",
+  "simultaneous": "yes"
+}
