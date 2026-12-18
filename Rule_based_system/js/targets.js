@@ -10,6 +10,8 @@ window.RoleBuilder.Targets = {
     const targetWho = card.querySelector('[data-key="targetWho"]');
     const targetCount = card.querySelector('[data-key="targetCount"]');
     const chooser = card.querySelector('[data-key="chooser"]');
+    const targetCountField = card.querySelector('.targetCountField');
+    const chooserField = card.querySelector('.chooserField');
 
     const restriction = card.querySelector('.targetRestrictionField');
     const neighbors = card.querySelector('.neighborFields');
@@ -27,6 +29,15 @@ window.RoleBuilder.Targets = {
       const isSelf = value === 'Sebe';
 
       restriction.hidden = !needsRestriction;
+
+      // Kada uloga bira sebe, broj meta i ko bira metu nemaju smisla.
+      targetCountField.hidden = isSelf;
+      chooserField.hidden = isSelf;
+
+      if (isSelf && chooser.value !== 'Igrač') {
+        chooser.value = 'Igrač';
+        chooser.dispatchEvent(new Event('change'));
+      }
       neighbors.hidden = !needsNeighbors;
 
       if (!needsRestriction) {

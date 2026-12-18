@@ -1,0 +1,57 @@
+{
+  "name": "Washerwoman",
+  "team": "Good",
+  "category": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Samo određeni team",
+      "targetRestriction": "Townsfolk",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": "",
+      "infoType": "Uloga mete",
+      "corrupted": false
+    },
+    {
+      "type": "Korumpiranje",
+      "trigger": true,
+      "triggerEvent": "actionFinished:1",
+      "uses": "Jednom",
+      "effectDuration": "do kraja faze",
+      "targetType": "chooses",
+      "targetWho": "Sebe",
+      "actionMode": "passive",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    },
+    {
+      "type": "Dobijanje informacije",
+      "trigger": true,
+      "triggerEvent": "actionFinished:2",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Sve osim sebe",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": "",
+      "infoType": "Uloga mete",
+      "corrupted": true,
+      "corruptionMethod": "Unapred definisana informacija",
+      "falseInfo": "Rezultat iz akcije #1"
+    }
+  ],
+  "buffs": "",
+  "debuffs": ""
+}

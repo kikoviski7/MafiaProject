@@ -87,6 +87,7 @@ window.RoleBuilder.Actions = {
       ['.effectDurationField', ['effectDuration']], ['.changeTeamField', ['changeTeam']],
       ['.usesCountField', ['usesCount']], ['.phaseNField', ['phaseN']],
       ['.neighborFields', ['direction', 'distance']], ['.targetRestrictionField', ['targetRestriction']],
+      ['.targetCountField', ['targetCount']], ['.chooserField', ['chooser']],
       ['.corruptionFields', ['corruptionMethod', 'falseInfo']]
     ];
     hiddenGroups.forEach(([selector, keys]) => {
@@ -124,6 +125,8 @@ window.RoleBuilder.Actions = {
 
     cards.forEach((card, index) => {
       card.querySelector('.action-title strong').textContent = `Akcija ${index + 1}`;
+
+      this.updateFinishedActionOptions(card, cards, index);
 
       const chooser = card.querySelector('[data-key="chooser"]');
       if (!chooser) return;
@@ -176,6 +179,43 @@ window.RoleBuilder.Actions = {
 
       chooser.dispatchEvent(new Event('change'));
     });
+  },
+
+
+  // Trigger event "Kada se završila akcija #n": po jedna opcija za svaku
+  // prethodnu akciju (akcija ne može da referencira sebe ni naredne akcije).
+  updateFinishedActionOptions(card, cards, index) {
+    const triggerEvent = card.querySelector('[data-key="triggerEvent"]');
+    if (!triggerEvent) return;
+
+    const previousValue = triggerEvent.value;
+    const referencedCard = card._finishedActionCard;
+
+    [...triggerEvent.options].forEach(option => {
+      if (option.value.startsWith('actionFinished:')) option.remove();
+    });
+
+    cards.slice(0, index).forEach((_, previousIndex) => {
+      const option = document.createElement('option');
+      option.value = `actionFinished:${previousIndex + 1}`;
+      option.textContent = `Kada se završila akcija #${previousIndex + 1}`;
+      triggerEvent.appendChild(option);
+    });
+
+    if (previousValue.startsWith('actionFinished:')) {
+      // Prati referenciranu karticu i kada se akcije prenumerišu.
+      const refIndex = cards.indexOf(referencedCard);
+
+      if (refIndex >= 0 && refIndex < index) {
+        triggerEvent.value = `actionFinished:${refIndex + 1}`;
+      } else {
+        triggerEvent.selectedIndex = 0;
+      }
+    } else {
+      triggerEvent.value = previousValue;
+    }
+
+    triggerEvent.dispatchEvent(new Event('change'));
   },
 
 

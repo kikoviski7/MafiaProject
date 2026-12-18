@@ -51,7 +51,7 @@ window.RoleBuilder.Summary = {
       const strong = document.createElement('strong'); strong.textContent = `Akcija ${index + 1}: ${a.type || 'Tip nije izabran'}`; box.appendChild(strong);
       const list = document.createElement('ul'); list.className = 'summary-list';
       const entries = [
-        ['Trigger', a.trigger], ['Trigger event', a.triggerEvent], ['Team targeta', a.triggerTargetTeam],
+        ['Trigger', a.trigger], ['Trigger event', a.triggerEvent && a.triggerEvent.startsWith('actionFinished:') ? `Kada se završila akcija #${a.triggerEvent.split(':')[1]}` : a.triggerEvent], ['Team targeta', a.triggerTargetTeam],
         ['Kategorija targeta', a.triggerTargetCategory], ['Faza korišćenja', a.phase], ['Pravilo faze', a.phaseRule],
         ['Broj faza (N)', a.phaseN], ['Broj korišćenja', a.uses], ['Maksimalan broj korišćenja', a.usesCount],
         ['Trajanje efekta akcije', a.effectDuration], ['Novi tim uloge', a.changeTeam], ['Tip biranja mete', a.targetType],

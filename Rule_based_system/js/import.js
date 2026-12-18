@@ -51,6 +51,7 @@ window.RoleBuilder.Import = {
 
         Object.entries(actionData).forEach(([key, value]) => {
           if (key === 'chooser') return;
+          if (key === 'triggerEvent' && String(value).startsWith('actionFinished:')) return;
 
           const element = card.querySelector(`[data-key="${key}"]`);
 
@@ -88,6 +89,23 @@ window.RoleBuilder.Import = {
         if (chooser.value !== importedValue) {
           throw new Error(
             `Neispravna referenca u akciji ${index + 1}.`
+          );
+        }
+      });
+
+      // Trigger event "Kada se završila akcija #n".
+      cards.forEach((card, index) => {
+        const triggerEvent = card.querySelector('[data-key="triggerEvent"]');
+        const importedValue = data.actions[index].triggerEvent;
+
+        if (!triggerEvent || !String(importedValue || '').startsWith('actionFinished:')) return;
+
+        triggerEvent.value = importedValue;
+        triggerEvent.dispatchEvent(new Event('change'));
+
+        if (triggerEvent.value !== importedValue) {
+          throw new Error(
+            `Neispravna trigger referenca u akciji ${index + 1}.`
           );
         }
       });
@@ -149,6 +167,26 @@ window.RoleBuilder.Import = {
         if (referencedAction.targetType !== 'chooses') {
           throw new Error(
             `Akcija ${index + 1} referencira akciju koja ne bira metu.`
+          );
+        }
+      }
+
+      // Provera reference "Kada se završila akcija #n".
+      if (
+        typeof action.triggerEvent === 'string' &&
+        action.triggerEvent.startsWith('actionFinished:')
+      ) {
+        const referencedActionNumber = Number(
+          action.triggerEvent.split(':')[1]
+        );
+
+        if (
+          !Number.isInteger(referencedActionNumber) ||
+          referencedActionNumber < 1 ||
+          referencedActionNumber > index
+        ) {
+          throw new Error(
+            `Akcija ${index + 1} ima neispravan trigger na drugu akciju.`
           );
         }
       }

@@ -13,6 +13,14 @@ window.RoleBuilder.Triggers = {
     const phaseNField = card.querySelector('.phaseNField');
 
     function syncEvent() {
+      const value = triggerEvent.value;
+      if (value.startsWith('actionFinished:')) {
+        const cards = [...window.RoleBuilder.container.querySelectorAll('.action')];
+        card._finishedActionCard = cards[Number(value.split(':')[1]) - 1] || null;
+      } else {
+        card._finishedActionCard = null;
+      }
+
       const show = trigger.checked && triggerEvent.value === 'Target je određeni team ili kategorija';
       triggerTargetFields.forEach(field => field.hidden = !show);
       if (!show) {
