@@ -56,4 +56,16 @@ document.getElementById('importJsonFile').addEventListener('change', async event
 
   event.target.value = '';
 });
+
+  // NAV-01 / NAV-02: prelazak na jednostavnu stranicu i preuzimanje stanja sa nje.
+  RB.Storage.bindSwitch(document.getElementById('switchMode'), () => RB.Export.collect());
+
+  const handoff = RB.Storage.take();
+  if (handoff) {
+    try {
+      RB.Import.apply(handoff);
+    } catch (error) {
+      alert(`Uloga sa jednostavne stranice nije mogla da se učita: ${error.message}`);
+    }
+  }
 })();

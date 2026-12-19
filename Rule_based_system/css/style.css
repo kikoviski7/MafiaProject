@@ -314,6 +314,53 @@
             color: #d9d2ff;
         }
 
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mode-switch {
+            font-size: 12px;
+            font-weight: 700;
+            color: #d2c7ff;
+            text-decoration: none;
+            background: #342d50;
+            border: 1px solid #594b86;
+            border-radius: 8px;
+            padding: 7px 12px;
+            white-space: nowrap;
+        }
+
+        .mode-switch:hover {
+            border-color: var(--accent);
+        }
+
+        .ability-sentence {
+            font-size: 15px;
+            line-height: 2.1;
+            margin: 0;
+        }
+
+        .ability-sentence select {
+            display: inline-block;
+            width: auto;
+            padding: 4px 8px;
+            font-weight: 700;
+            color: #d9d2ff;
+        }
+
+        .add-ability {
+            display: flex;
+            gap: 9px;
+            align-items: center;
+        }
+
+        .add-ability select {
+            width: auto;
+        }
+
         [hidden] {
             display: none !important;
         }

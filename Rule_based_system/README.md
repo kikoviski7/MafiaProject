@@ -14,6 +14,10 @@ Otvori `index.html` u modernom pregledaču. JavaScript fajlovi se učitavaju kao
 - `js/triggers.js` — trigger događaji i skrivanje faznih polja za trigger akcije.
 - `js/summary.js` — automatski pregled unetih podataka.
 - `js/export.js` — JSON izvoz.
+- `simple.html` — jednostavna verzija: uloga kao lista gotovih sposobnosti.
+- `js/simple.js` — logika jednostavne stranice.
+- `js/translator.js` — prevođenje naprednog JSON-a u sposobnosti i nazad (obrasci).
+- `js/storage.js` — prenos uloge između stranica preko `localStorage`.
 
 Moduli komuniciraju preko zajedničkog objekta `window.RoleBuilder`. Redosled učitavanja skripti u `index.html` je nameran.
 

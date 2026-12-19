@@ -24,6 +24,8 @@ Prefiksi:
 | `VAL` | zaključavanje ili automatsko menjanje vrednosti |
 | `EXP` | izvoz u JSON |
 | `IMP` | provere pri uvozu JSON-a |
+| `TRN` | translator: napredni JSON ↔ jednostavna stranica |
+| `NAV` | prelazak između napredne i jednostavne stranice |
 
 Opšte pravilo za sve `VIS` pravila: **kad se polje sakrije, njegova vrednost se briše**
 (ili vraća na podrazumevanu), i skriveno polje se ne izvozi (`EXP-01`).
@@ -119,7 +121,7 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **KADA** `Tim` (`team`) se promeni
 - **ONDA** `Kategorija` (`category`) nudi: Good → Townsfolk, Outsider; Evil → Demon, Minion; bez tima → ništa
 - **INAČE** izabrana kategorija ostaje samo ako je i dalje ponuđena
-- **GDE** `js/main.js` → `syncCategories`
+- **GDE** `js/main.js` → `syncCategories`; isto pravilo i u `js/simple.js` → `syncCategories`
 
 ### OPT-02
 - **KADA** postoji prethodna akcija #n sa `targetType` = „Da"
@@ -208,3 +210,62 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **KADA** referenca (`chooser` ili `triggerEvent`) posle učitavanja nije prihvaćena u formi
 - **ONDA** prekini uvoz sa greškom
 - **GDE** `js/import.js` → `load`
+
+---
+
+## TRN — translator (napredni JSON ↔ jednostavna stranica)
+
+Postoji samo jedan format, napredni JSON. Jednostavna stranica ga prevodi u listu
+sposobnosti i razvija nazad pri izvozu ili prelasku stranice.
+Obrazac (sposobnost) definiše samo `expand(params, offset)`; prepoznavanje se izvodi iz njega.
+
+### TRN-01
+- **KADA** niz uzastopnih akcija od pozicije *i* je jednak `expand(params, i)` nekog obrasca za neku kombinaciju parametara
+  (poređenje zanemaruje prazne i `false` vrednosti, `phaseRule` „Svaki put kada je faza aktivna" = prazno,
+  `triggerEvent` kad akcija nije trigger, i razliku broj/tekst)
+- **ONDA** te akcije se prikazuju kao JEDNA sposobnost sa tim parametrima
+- **GDE** `js/translator.js` → `matchAt`, `normalize`
+
+### TRN-02
+- **KADA** obrazac „1 od 2 igrača je određeni character type" (`oneOfTwoCharacterType`)
+- **ONDA** rečenica „You start knowing that 1 of 2 players is a particular [character type]";
+  „1 of 2" je fiksno, `characterType` ∈ {Townsfolk, Outsider, Minion, Demon} → `targetRestriction` akcije #1;
+  razvija se u 3 akcije kao `roles_finished/Washerwoman.json` (info → korumpiranje sebe → lažna info „Rezultat iz akcije #1")
+- **GDE** `js/translator.js` → `patterns`
+
+### TRN-03
+- **KADA** akciju nijedan obrazac ne pokriva
+- **ONDA** prikazuje se kao kartica „Napredna akcija", samo za čitanje; u izvozu ostaje nepromenjena osim referenci:
+  `chooser` (`targetAction:n`), `triggerEvent` (`actionFinished:n`) i „akcije #n" u `falseInfo` se prenumerišu
+  kad se sposobnosti dodaju ili obrišu
+- **GDE** `js/translator.js` → `toSimple`, `toAdvanced`, `remap`; `js/simple.js` → `renderRaw`
+
+### TRN-04
+- **KADA** akcija nema `type` I nijedna akcija ne pokazuje na nju
+- **ONDA** izostavlja se iz jednostavnog prikaza (to je prazna podrazumevana akcija napredne forme)
+- **GDE** `js/translator.js` → `toSimple`
+
+### TRN-05
+- **KADA** se briše sposobnost na čiju akciju pokazuje neka napredna akcija (TRN-03)
+- **ONDA** ODBIJ brisanje sa porukom koje sposobnosti je koriste
+- **GDE** `js/translator.js` → `dependents`; `js/simple.js` → `removeAbility`
+
+### TRN-06
+- **KADA** se pravi napredni JSON na jednostavnoj stranici I broj akcija koje NISU trigger ≤ 1
+- **ONDA** `simultaneous` se NE izvozi (isto kao u naprednoj formi)
+- **GDE** `js/simple.js` → `collect`
+
+---
+
+## NAV — prelazak između stranica
+
+### NAV-01
+- **KADA** korisnik klikne „Jednostavna verzija" / „Napredna verzija"
+- **ONDA** cela uloga (napredni JSON) se upisuje u `localStorage` (`roleBuilder.handoff`), pa se otvara druga stranica
+- **GDE** `js/storage.js` → `bindSwitch`; `js/main.js`, `js/simple.js`
+
+### NAV-02
+- **KADA** se stranica učita I u `localStorage` postoji `roleBuilder.handoff`
+- **ONDA** uloga se učitava u formu i ključ se BRIŠE (osvežavanje stranice ne vraća staro stanje)
+- **INAČE** ako uloga nije ispravna (`IMP` pravila) → poruka o grešci, forma ostaje prazna
+- **GDE** `js/storage.js` → `take`; `js/main.js` (`Import.apply`), `js/simple.js` (`load`)

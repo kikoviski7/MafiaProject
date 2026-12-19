@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role Builder — Jednostavna verzija</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="eyebrow">Role configuration · jednostavna verzija</div>
+            <a class="mode-switch" id="switchMode" href="index.html">Napredna verzija →</a>
+        </div>
+        <h1>Kreiranje uloge</h1>
+        <p>
+            Sastavi ulogu od gotovih sposobnosti. Za nešto što ovde ne postoji pređi u naprednu verziju;
+            uloga se prenosi između stranica.
+        </p>
+    </header>
+
+    <main>
+
+        <form id="simpleForm">
+
+            <!-- 01 OSNOVNE INFORMACIJE -->
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>01 · Osnovne informacije</h2>
+                        <p>Identitet uloge, pripadnost timu i uslovi pobede.</p>
+                    </div>
+                    <span class="badge">Role</span>
+                </div>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label for="roleName">Ime uloge</label>
+                        <input id="roleName" placeholder="npr. Washerwoman">
+                    </div>
+
+                    <div class="field">
+                        <label for="roleTeam">Tim</label>
+                        <select id="roleTeam">
+                            <option value="">Izaberi tim</option>
+                            <option value="Good">Good</option>
+                            <option value="Evil">Evil</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="roleCategory">Kategorija</label>
+                        <select id="roleCategory">
+                            <option value="">Prvo izaberi tim</option>
+                        </select>
+                    </div>
+
+                    <div class="field full">
+                        <label for="winCondition">Uslovi pobede</label>
+                        <input id="winCondition" placeholder="Definiši uslove pod kojima uloga pobeđuje...">
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- 02 SPOSOBNOSTI -->
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>02 · Sposobnosti</h2>
+                        <p>Svaka sposobnost je jedna rečenica; u naprednoj verziji se razvija u jednu ili više akcija.</p>
+                    </div>
+
+                    <div class="add-ability">
+                        <select id="patternPicker"></select>
+                        <button type="button" class="primary" id="addAbility">＋ Dodaj sposobnost</button>
+                    </div>
+                </div>
+
+                <div id="abilitiesContainer"></div>
+            </section>
+
+
+            <!-- 03 BUFFS I DEBUFFS -->
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>03 · Buffs & Debuffs</h2>
+                        <p>Pasivne imunosti i efekti koji se primenjuju bez posete.</p>
+                    </div>
+                </div>
+
+                <div class="grid two">
+
+                    <div class="field">
+                        <label for="buffs">Buffs — imunosti / zaštite</label>
+                        <textarea class="large" id="buffs"
+                            placeholder="npr. Ne može biti ubijen; ne može biti sprečen..."></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="debuffs">Debuffs — pasivni negativni efekti</label>
+                        <textarea class="large" id="debuffs"
+                            placeholder="npr. Svake druge noći gubi mogućnost glasanja..."></textarea>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <div class="actionsbar">
+                <button type="button" id="importJson">Uvezi JSON</button>
+                <input type="file" id="importJsonFile" accept=".json,application/json" hidden>
+                <button type="reset">Očisti formu</button>
+                <button type="button" id="downloadJson" class="primary">Izvezi ulogu kao JSON</button>
+            </div>
+
+        </form>
+    </main>
+
+    <script src="js/translator.js" defer></script>
+    <script src="js/import.js" defer></script>
+    <script src="js/export.js" defer></script>
+    <script src="js/storage.js" defer></script>
+    <script src="js/simple.js" defer></script>
+</body>
+
+</html>

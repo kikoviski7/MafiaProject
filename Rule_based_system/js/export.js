@@ -1,7 +1,8 @@
 // Formiranje i preuzimanje JSON konfiguracije uloge.
 window.RoleBuilder = window.RoleBuilder || {};
 window.RoleBuilder.Export = {
-  download() {
+  // Cita naprednu formu (index.html) u objekat uloge.
+  collect() {
     const RB = window.RoleBuilder;
     const data = {
       name: document.getElementById('roleName').value,
@@ -15,6 +16,15 @@ window.RoleBuilder.Export = {
     if (RB.Actions.getNonTrigger().length > 1) {
       data.simultaneous = RB.form.querySelector('[name="simultaneous"]:checked')?.value || 'no';
     }
+    return data;
+  },
+
+  download() {
+    this.save(this.collect());
+  },
+
+  // Preuzima dati objekat uloge kao .json fajl (koriste obe stranice).
+  save(data) {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
