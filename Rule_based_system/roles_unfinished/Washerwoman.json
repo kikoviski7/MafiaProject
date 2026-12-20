@@ -1,7 +1,7 @@
 {
   "name": "Washerwoman",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
@@ -12,7 +12,7 @@
       "phaseRule": "",
       "uses": "Jednom",
       "targetType": "chooses",
-      "targetWho": "Samo određeni team",
+      "targetWho": "Samo određeni Character Type",
       "targetRestriction": "Townsfolk",
       "targetCount": "1",
       "actionMode": "passive",
@@ -42,7 +42,10 @@
       "triggerEvent": "Drugo",
       "uses": "Jednom",
       "targetType": "chooses",
-      "targetWho": "Sve osim sebe",
+      "targetWho": "Sve",
+      "targetExceptions": [
+        "self"
+      ],
       "targetCount": "1",
       "actionMode": "passive",
       "chooser": "Narator",

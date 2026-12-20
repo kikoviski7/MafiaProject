@@ -29,7 +29,7 @@ window.RoleBuilder.Import = {
     RB.roleTeam.value = data.team ?? '';
     RB.roleTeam.dispatchEvent(new Event('change'));
 
-    RB.roleCategory.value = data.category ?? '';
+    RB.roleCharacterType.value = data.characterType ?? '';
     document.getElementById('winCondition').value = data.winCondition ?? '';
 
     document.getElementById('buffs').value = data.buffs ?? '';
@@ -56,6 +56,13 @@ window.RoleBuilder.Import = {
     cards.forEach((card, index) => {
       const actionData = data.actions[index];
 
+      // Opcije za targetRestriction zavise od targetWho (OPT-06), pa targetWho ide prvi.
+      if (actionData.targetWho !== undefined) {
+        const who = card.querySelector('[data-key="targetWho"]');
+        who.value = actionData.targetWho;
+        who.dispatchEvent(new Event('change'));
+      }
+
       Object.entries(actionData).forEach(([key, value]) => {
         if (key === 'chooser') return;
         if (key === 'triggerEvent' && String(value).startsWith('actionFinished:')) return;
@@ -76,6 +83,18 @@ window.RoleBuilder.Import = {
     cards.forEach(card => {
       card.querySelectorAll('[data-key]').forEach(element => {
         element.dispatchEvent(new Event('change'));
+      });
+    });
+
+    // IMP-10: vrednosti koje padajući meni ne nudi (npr. stari slobodan tekst) se ne prihvataju.
+    cards.forEach((card, index) => {
+      ['targetRestriction', 'triggerTargetCharacterType'].forEach(key => {
+        const value = data.actions[index][key];
+        const element = card.querySelector(`[data-key="${key}"]`);
+        if (value === undefined || value === '' || element.closest('[hidden]')) return;
+        if (element.value !== String(value)) {
+          throw new Error(`Akcija ${index + 1}: „${value}" nije ponuđena vrednost za ${key}.`);
+        }
       });
     });
 
@@ -117,6 +136,18 @@ window.RoleBuilder.Import = {
       }
     });
 
+    // Izuzeci: opcije "Meta iz akcije #n" postoje tek posle updateReferences.
+    cards.forEach((card, index) => {
+      const imported = data.actions[index].targetExceptions || [];
+      imported.forEach(value => {
+        const box = [...card.querySelectorAll('.targetException')].find(b => b.value === value);
+        if (!box || box.closest('[hidden]')) {
+          throw new Error(`Neispravan izuzetak „${value}" u akciji ${index + 1}.`);
+        }
+        box.checked = true;
+      });
+    });
+
     RB.Actions.updateReferences();
     RB.Summary.update();
   },
@@ -132,6 +163,10 @@ window.RoleBuilder.Import = {
     }
 
     const validTargetTypes = ['chooses', 'none'];
+    const validTargetWho = [
+      'Sve', 'Sebe', 'Samo određeni team', 'Samo određeni Character Type',
+      'Žive', 'Mrtve', 'Igrače na susednim mestima'
+    ];
     const validActionModes = ['active', 'passive'];
 
     data.actions.forEach((action, index) => {
@@ -192,6 +227,32 @@ window.RoleBuilder.Import = {
             `Akcija ${index + 1} ima neispravan trigger na drugu akciju.`
           );
         }
+      }
+
+      // IMP-09: samo opcije koje forma nudi (stari zapisi se prevode alatom iz migrations/).
+      if (action.targetWho !== undefined && !validTargetWho.includes(action.targetWho)) {
+        throw new Error(
+          `Akcija ${index + 1} ima nepoznatu opciju „${action.targetWho}" za izbor mete. ` +
+          'Ako je fajl u starom zapisu, prevedi ga sa migrations/migrate.js.'
+        );
+      }
+
+      // IMP-08: izuzeci su lista "self" i "targetAction:n" (akcija iznad koja bira metu).
+      if (action.targetExceptions !== undefined) {
+        if (!Array.isArray(action.targetExceptions)) {
+          throw new Error(`Akcija ${index + 1}: izuzeci moraju biti lista.`);
+        }
+        action.targetExceptions.forEach(value => {
+          if (value === 'self') return;
+          const match = /^targetAction:(\d+)$/.exec(String(value));
+          const number = match ? Number(match[1]) : NaN;
+          if (!match || number < 1 || number > index) {
+            throw new Error(`Akcija ${index + 1} ima neispravan izuzetak „${value}".`);
+          }
+          if (data.actions[number - 1].targetType !== 'chooses') {
+            throw new Error(`Akcija ${index + 1} ima izuzetak za akciju koja ne bira metu.`);
+          }
+        });
       }
 
       if (

@@ -1,7 +1,7 @@
 {
   "name": "Butler",
   "team": "Good",
-  "category": "Outsider",
+  "characterType": "Outsider",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
@@ -13,7 +13,10 @@
       "uses": "Beskonačno",
       "effectDuration": "do kraja sledećeg dana",
       "targetType": "chooses",
-      "targetWho": "Sve osim sebe",
+      "targetWho": "Sve",
+      "targetExceptions": [
+        "self"
+      ],
       "targetCount": "1",
       "actionMode": "passive",
       "chooser": "Igrač",

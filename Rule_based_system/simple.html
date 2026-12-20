@@ -55,8 +55,8 @@
                     </div>
 
                     <div class="field">
-                        <label for="roleCategory">Kategorija</label>
-                        <select id="roleCategory">
+                        <label for="roleCharacterType">Character Type</label>
+                        <select id="roleCharacterType">
                             <option value="">Prvo izaberi tim</option>
                         </select>
                     </div>
@@ -76,11 +76,12 @@
                 <div class="panel-head">
                     <div>
                         <h2>02 · Sposobnosti</h2>
-                        <p>Svaka sposobnost je jedna rečenica; u naprednoj verziji se razvija u jednu ili više akcija.</p>
+                        <p>Svaka sposobnost je komponenta iz biblioteke; u naprednoj verziji se razvija u jednu ili više akcija.
+                            Komponente se prave i uvoze u naprednoj verziji.</p>
                     </div>
 
                     <div class="add-ability">
-                        <select id="patternPicker"></select>
+                        <select id="componentPicker"></select>
                         <button type="button" class="primary" id="addAbility">＋ Dodaj sposobnost</button>
                     </div>
                 </div>
@@ -127,6 +128,7 @@
         </form>
     </main>
 
+    <script src="js/library.js" defer></script>
     <script src="js/translator.js" defer></script>
     <script src="js/import.js" defer></script>
     <script src="js/export.js" defer></script>

@@ -1,7 +1,7 @@
 {
   "name": "Drunk",
   "team": "Good",
-  "category": "Outsider",
+  "characterType": "Outsider",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {

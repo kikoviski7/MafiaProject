@@ -21,7 +21,7 @@ window.RoleBuilder.Targets = {
 
       const needsRestriction =
         value === 'Samo određeni team' ||
-        value === 'Samo određenu category';
+        value === 'Samo određeni Character Type';
 
       const needsNeighbors =
         value === 'Igrače na susednim mestima';
@@ -40,9 +40,7 @@ window.RoleBuilder.Targets = {
       }
       neighbors.hidden = !needsNeighbors;
 
-      if (!needsRestriction) {
-        card.querySelector('[data-key="targetRestriction"]').value = '';
-      }
+      window.RoleBuilder.Targets.syncRestrictionOptions(card);
 
       if (!needsNeighbors) {
         card.querySelector('[data-key="direction"]').value = 'Levo';
@@ -69,6 +67,7 @@ window.RoleBuilder.Targets = {
         }
       }
 
+      window.RoleBuilder.Targets.syncExceptions(card);
       window.RoleBuilder.Summary.update();
     }
 
@@ -136,9 +135,47 @@ window.RoleBuilder.Targets = {
         card._targetActionCard = null;
       }
 
+      window.RoleBuilder.Targets.syncExceptions(card);
       window.RoleBuilder.Summary.update();
     });
 
     syncType();
+  },
+
+  // OPT-06: ograničenje je izbor, ne slobodan tekst; opcije zavise od targetWho.
+  restrictionOptions: {
+    'Samo određeni team': ['Good', 'Evil'],
+    'Samo određeni Character Type': ['Townsfolk', 'Outsider', 'Minion', 'Demon']
+  },
+
+  syncRestrictionOptions(card) {
+    const who = card.querySelector('[data-key="targetWho"]').value;
+    const select = card.querySelector('[data-key="targetRestriction"]');
+    const previous = select.value;
+    const options = this.restrictionOptions[who] || [];
+    select.innerHTML = '';
+    select.appendChild(new Option(options.length ? 'Izaberi' : '', ''));
+    options.forEach(value => select.appendChild(new Option(value, value)));
+    select.value = options.includes(previous) ? previous : '';
+  },
+
+  // VIS-16: izuzeci postoje samo uz izbore iz grupe igrača; ne uz "Sebe" i susede,
+  // i ne kad je meta već određena referencom "Meta je osoba iz akcije #n".
+  // Skriveni izuzeci se poništavaju.
+  exceptionTargets: ['Sve', 'Žive', 'Mrtve', 'Samo određeni team', 'Samo određeni Character Type'],
+
+  syncExceptions(card) {
+    const field = card.querySelector('.targetExceptionsField');
+    const who = card.querySelector('[data-key="targetWho"]').value;
+    const chooser = card.querySelector('[data-key="chooser"]').value;
+    field.hidden = !this.exceptionTargets.includes(who) || chooser.startsWith('targetAction:');
+    if (field.hidden) {
+      field.querySelectorAll('.targetException').forEach(box => { box.checked = false; });
+    }
+  },
+
+  // Izuzeci u JSON obliku: "self" i "targetAction:n", redom kako stoje u formi.
+  readExceptions(card) {
+    return [...card.querySelectorAll('.targetException:checked')].map(box => box.value);
   },
 };

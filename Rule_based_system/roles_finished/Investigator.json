@@ -1,0 +1,66 @@
+{
+  "name": "Investigator",
+  "team": "Good",
+  "characterType": "Townsfolk",
+  "winCondition": "Pobeđuje sa dobrim timom.",
+  "buffs": "",
+  "debuffs": "",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Samo određeni Character Type",
+      "targetExceptions": [
+        "self"
+      ],
+      "targetRestriction": "Minion",
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": "",
+      "infoType": "Uloga mete",
+      "corrupted": true,
+      "corruptionMethod": "Narator određuje",
+      "falseInfo": ""
+    },
+    {
+      "type": "Korumpiranje",
+      "trigger": true,
+      "triggerEvent": "actionFinished:1",
+      "uses": "Jednom",
+      "effectDuration": "do kraja faze",
+      "targetType": "chooses",
+      "targetWho": "Sebe",
+      "actionMode": "passive",
+      "repeatLimit": "",
+      "repeatCooldown": ""
+    },
+    {
+      "type": "Dobijanje informacije",
+      "trigger": true,
+      "triggerEvent": "actionFinished:2",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Sve",
+      "targetExceptions": [
+        "self",
+        "targetAction:1"
+      ],
+      "targetCount": "1",
+      "actionMode": "passive",
+      "chooser": "Narator",
+      "repeatLimit": "",
+      "repeatCooldown": "",
+      "infoType": "Uloga mete",
+      "corrupted": true,
+      "corruptionMethod": "Unapred definisana informacija",
+      "falseInfo": "Rezultat iz akcije #1"
+    }
+  ]
+}

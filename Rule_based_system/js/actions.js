@@ -16,7 +16,7 @@ window.RoleBuilder.Actions = {
     const changeTeamField = card.querySelector('.changeTeamField');
 
     function syncInfoScope() {
-      infoScopeField.hidden = infoType.value !== 'Broj parova team/category';
+      infoScopeField.hidden = infoType.value !== 'Broj parova team/Character Type';
       if (infoScopeField.hidden) card.querySelector('[data-key="infoScope"]').value = '';
     }
     function syncInformation() {
@@ -58,6 +58,7 @@ window.RoleBuilder.Actions = {
       el.addEventListener('change', () => window.RoleBuilder.Summary.update());
     });
 
+    window.RoleBuilder.Components.decorate(card);
     window.RoleBuilder.Triggers.setup(card);
     window.RoleBuilder.Targets.setup(card);
     syncInformation(); syncInfoScope(); syncSpecificFields(); syncUses();
@@ -83,7 +84,8 @@ window.RoleBuilder.Actions = {
       ['.informationSection', ['infoType', 'infoScope', 'corrupted', 'corruptionMethod', 'falseInfo']],
       ['.infoScopeField', ['infoScope']],
       ['.targetSelectionFields', ['targetCount', 'chooser', 'targetWho', 'targetRestriction', 'direction', 'distance', 'repeatLimit', 'repeatCooldown']],
-      ['.triggerTargetFields', ['triggerTargetTeam', 'triggerTargetCategory']],
+      ['.triggerTargetFields', ['triggerTargetTeam', 'triggerTargetCharacterType']],
+      ['.triggerActionFields', ['triggerActionMatch', 'triggerActionType']],
       ['.effectDurationField', ['effectDuration']], ['.changeTeamField', ['changeTeam']],
       ['.usesCountField', ['usesCount']], ['.phaseNField', ['phaseN']],
       ['.neighborFields', ['direction', 'distance']], ['.targetRestrictionField', ['targetRestriction']],
@@ -95,6 +97,19 @@ window.RoleBuilder.Actions = {
       if (section && section.hidden) keys.forEach(key => delete result[key]);
     });
     if (result.trigger) { delete result.phase; delete result.phaseRule; delete result.phaseN; }
+
+    // Izuzeci nisu jedno polje sa data-key, pa se čitaju posebno i upisuju odmah
+    // posle targetWho. Izvoze se samo kad su vidljivi i nisu prazni (EXP-03).
+    const exceptionsField = card.querySelector('.targetExceptionsField');
+    const exceptions = window.RoleBuilder.Targets.readExceptions(card);
+    if (!exceptionsField.closest('[hidden]') && exceptions.length) {
+      const ordered = {};
+      Object.entries(result).forEach(([key, value]) => {
+        ordered[key] = value;
+        if (key === 'targetWho') ordered.targetExceptions = exceptions;
+      });
+      return ordered;
+    }
     return result;
   },
 
@@ -127,6 +142,7 @@ window.RoleBuilder.Actions = {
       card.querySelector('.action-title strong').textContent = `Akcija ${index + 1}`;
 
       this.updateFinishedActionOptions(card, cards, index);
+      this.updateExceptionOptions(card, cards, index);
 
       const chooser = card.querySelector('[data-key="chooser"]');
       if (!chooser) return;
@@ -216,6 +232,34 @@ window.RoleBuilder.Actions = {
     }
 
     triggerEvent.dispatchEvent(new Event('change'));
+  },
+
+
+  // OPT-05 / VAL-06: izuzetak "Meta iz akcije #n" za svaku prethodnu akciju koja bira metu.
+  // Štiklirani izuzetak prati svoju akciju kroz brisanje i pomeranje (box._refCard).
+  updateExceptionOptions(card, cards, index) {
+    const list = card.querySelector('.targetExceptions');
+    const checkedCards = new Set(
+      [...list.querySelectorAll('.targetException[data-ref]:checked')].map(box => box._refCard)
+    );
+
+    list.querySelectorAll('.targetException[data-ref]').forEach(box => box.closest('label').remove());
+
+    cards.slice(0, index).forEach((previousCard, previousIndex) => {
+      if (previousCard.querySelector('[data-key="targetType"]').value !== 'chooses') return;
+
+      const label = document.createElement('label');
+      label.className = 'check';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'targetException';
+      box.dataset.ref = '';
+      box.value = `targetAction:${previousIndex + 1}`;
+      box._refCard = previousCard;
+      box.checked = checkedCards.has(previousCard);
+      label.append(box, ` Meta iz akcije #${previousIndex + 1}`);
+      list.appendChild(label);
+    });
   },
 
 

@@ -1,8 +1,7 @@
-
 {
   "name": "Slayer",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
@@ -13,7 +12,10 @@
       "phaseRule": "Svaki put kada je faza aktivna",
       "uses": "Jednom",
       "targetType": "chooses",
-      "targetWho": "Žive osim sebe",
+      "targetWho": "Žive",
+      "targetExceptions": [
+        "self"
+      ],
       "targetCount": "1",
       "chooser": "Igrač"
     },
@@ -23,7 +25,7 @@
       "triggerEvent": "Target akcije je određeni team ili kategorija",
       "triggerSourceAction": "targetAction:1",
       "triggerTargetTeam": "Evil",
-      "triggerTargetCategory": "Demon",
+      "triggerTargetCharacterType": "Demon",
       "uses": "Jednom",
       "targetType": "chooses",
       "targetWho": "Sve",

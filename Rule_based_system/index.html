@@ -55,8 +55,8 @@
                     </div>
 
                     <div class="field">
-                        <label for="roleCategory">Kategorija</label>
-                        <select id="roleCategory" name="category" required>
+                        <label for="roleCharacterType">Character Type</label>
+                        <select id="roleCharacterType" name="characterType" required>
                             <option value="">Prvo izaberi tim</option>
                         </select>
                     </div>
@@ -80,9 +80,12 @@
                         <p>Dodaj parametre za svaku akciju koju uloga poseduje.</p>
                     </div>
 
-                    <button type="button" class="primary" id="addAction">
-                        ＋ Dodaj akciju
-                    </button>
+                    <div class="add-ability">
+                        <button type="button" id="toggleComponentMode">Napravi komponentu</button>
+                        <button type="button" class="primary" id="addAction">
+                            ＋ Dodaj akciju
+                        </button>
+                    </div>
                 </div>
 
                 <div id="actionsContainer"></div>
@@ -90,6 +93,42 @@
                 <p class="inline-note">
                     Svaka akcija predstavlja jednu samostalnu celinu.
                 </p>
+            </section>
+
+
+            <!-- NOVA KOMPONENTA (vidljivo samo u režimu pravljenja komponente, CMP-02) -->
+
+            <section class="panel cmp-only component-builder" id="componentBuilder">
+                <div class="panel-head">
+                    <div>
+                        <h2>Nova komponenta</h2>
+                        <p>
+                            Komponenta su sve akcije iz forme. Štikliraj polja koja korisnik menja u simple modu
+                            („promenljivo u simple modu"). Komponenta se čuva u biblioteci i u simple modu
+                            se prikazuje kao jedna sposobnost.
+                        </p>
+                    </div>
+                    <span class="badge">Komponenta</span>
+                </div>
+
+                <div class="grid two">
+                    <div class="field">
+                        <label for="componentName">Naziv komponente (prikazuje se u simple modu)</label>
+                        <input id="componentName" placeholder="npr. 1 od 2 igrača je određeni Character Type">
+                    </div>
+
+                    <div class="field">
+                        <label>Promenljiva polja (parametri)</label>
+                        <ul class="summary-list" id="componentParams"></ul>
+                    </div>
+                </div>
+
+                <p class="component-error" id="componentError"></p>
+
+                <div class="actionsbar">
+                    <button type="button" id="cancelComponent">Otkaži</button>
+                    <button type="button" class="primary" id="saveComponent">Sačuvaj u biblioteku</button>
+                </div>
             </section>
 
 
@@ -175,6 +214,30 @@
             </section>
 
 
+            <!-- 06 BIBLIOTEKA KOMPONENTI -->
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>06 · Biblioteka komponenti</h2>
+                        <p>
+                            Komponente su sačuvane u ovom pregledaču i dostupne su pri svakom otvaranju
+                            (obe verzije). Izvezi biblioteku da je sačuvaš kao fajl ili preneseš drugde.
+                        </p>
+                    </div>
+                    <span class="badge" id="libraryCount">0 komponenti</span>
+                </div>
+
+                <div id="libraryList"></div>
+
+                <div class="actionsbar">
+                    <button type="button" id="importLibrary">Uvezi biblioteku</button>
+                    <input type="file" id="importLibraryFile" accept=".json,application/json" hidden>
+                    <button type="button" id="exportLibrary">Izvezi biblioteku</button>
+                </div>
+            </section>
+
+
             <div class="actionsbar">
                 <button type="button" id="importJson">
                     Uvezi JSON
@@ -230,7 +293,7 @@
                             <option>Dobijanje informacije</option>
                             <option>Prerušavanje</option>
                             <option>Menjanje tima</option>
-                            <option>Menjanje kategorije</option>
+                            <option>Menjanje Character Type-a</option>
                             <option>Obeležavanje</option>
                             <option>Menjanje akcije</option>
                             <option>Otkrivanje uloge</option>
@@ -266,7 +329,8 @@
                             <option>Neko napadne određenu metu</option>
                             <option>Neko umre</option>
                             <option>Meta umre</option>
-                            <option>Target je određeni team ili kategorija</option>
+                            <option>Target je određeni team ili Character Type</option>
+                            <option>Meta ima akciju određenog tipa</option>
                             <option>Drugo</option>
                         </select>
                     </div>
@@ -281,8 +345,29 @@
                     </div>
 
                     <div class="field triggerTargetFields" hidden>
-                        <label>Kategorija targeta</label>
-                        <input data-key="triggerTargetCategory" placeholder="npr. Townsfolk / Demon">
+                        <label>Character Type targeta</label>
+                        <select data-key="triggerTargetCharacterType">
+                            <option value="">Izaberi Character Type</option>
+                            <option>Townsfolk</option>
+                            <option>Outsider</option>
+                            <option>Minion</option>
+                            <option>Demon</option>
+                        </select>
+                    </div>
+
+                    <div class="field triggerActionFields" hidden>
+                        <label>Uslov nad akcijama mete</label>
+                        <select data-key="triggerActionMatch">
+                            <option>Ima akciju tipa</option>
+                            <option>Ima akciju koja nije tipa</option>
+                        </select>
+                    </div>
+
+                    <div class="field triggerActionFields" hidden>
+                        <label>Tip akcije mete</label>
+                        <!-- Opcije se kopiraju iz "Tip akcije" (OPT-04). -->
+                        <select data-key="triggerActionType"></select>
+                        <span class="hint">Meta je meta ove akcije (npr. „Meta je osoba iz akcije #1").</span>
                     </div>
 
 
@@ -391,10 +476,9 @@
 
                                 <select data-key="targetWho">
                                     <option>Sve</option>
-                                    <option>Sve osim sebe</option>
                                     <option>Sebe</option>
                                     <option>Samo određeni team</option>
-                                    <option>Samo određenu category</option>
+                                    <option>Samo određeni Character Type</option>
                                     <option>Žive</option>
                                     <option>Mrtve</option>
                                     <option>Igrače na susednim mestima</option>
@@ -402,8 +486,9 @@
                             </div>
 
                             <div class="field targetRestrictionField" hidden>
-                                <label>Team / category ograničenje</label>
-                                <input data-key="targetRestriction" placeholder="npr. Good / Townsfolk">
+                                <label>Team / Character Type ograničenje</label>
+                                <!-- Opcije zavise od "Koga može da odabere?" (OPT-06). -->
+                                <select data-key="targetRestriction"></select>
                             </div>
 
                         </div>
@@ -425,6 +510,22 @@
                                 <input data-key="distance" type="number" min="1" placeholder="npr. 1">
                             </div>
 
+                        </div>
+
+                        <div class="field targetExceptionsField" style="margin-top:12px">
+                            <label>Izuzeci — koga ne može da odabere</label>
+
+                            <!-- "Meta iz akcije #n" opcije se dodaju iz js/actions.js (OPT-05). -->
+                            <div class="checks targetExceptions">
+                                <label class="check">
+                                    <input type="checkbox" class="targetException" value="self">
+                                    Sebe
+                                </label>
+                            </div>
+
+                            <span class="hint">
+                                Meta iz akcije #n je meta te akcije u istom korišćenju (npr. iste noći).
+                            </span>
                         </div>
 
                     </div>
@@ -514,7 +615,7 @@
 
                         <select data-key="infoType">
                             <option>Nema informacije</option>
-                            <option>Broj parova team/category</option>
+                            <option>Broj parova team/Character Type</option>
                             <option>Uloga mete</option>
                             <option>Tim mete</option>
                             <option>Akcije koje meta može da izvrši</option>
@@ -526,7 +627,7 @@
 
 
                     <div class="field infoScopeField" hidden>
-                        <label>O kom team/category ili čemu?</label>
+                        <label>O kom team/Character Type ili čemu?</label>
 
                         <input data-key="infoScope" placeholder="Opciono: preciziraj opseg">
                     </div>
@@ -541,6 +642,10 @@
                                 Informacija može biti lažna / korumpirana
                             </label>
                         </div>
+                        <span class="hint">
+                            Korumpiranje = dobijanje pogrešne informacije. Ovde se definiše kako izgleda
+                            lažna informacija kada je vlasnik akcije korumpiran.
+                        </span>
                     </div>
 
 
@@ -568,6 +673,9 @@
     </template>
 
 
+    <script src="js/library.js" defer></script>
+    <script src="js/translator.js" defer></script>
+    <script src="js/components.js" defer></script>
     <script src="js/targets.js" defer></script>
     <script src="js/triggers.js" defer></script>
     <script src="js/actions.js" defer></script>

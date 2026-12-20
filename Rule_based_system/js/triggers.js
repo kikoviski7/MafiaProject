@@ -11,6 +11,13 @@ window.RoleBuilder.Triggers = {
     const phase = card.querySelector('[data-key="phase"]');
     const phaseRule = card.querySelector('[data-key="phaseRule"]');
     const phaseNField = card.querySelector('.phaseNField');
+    const triggerActionFields = card.querySelectorAll('.triggerActionFields');
+    const triggerActionType = card.querySelector('[data-key="triggerActionType"]');
+
+    // OPT-04: tipovi akcija mete su isti kao "Tip akcije" (bez praznog izbora).
+    [...card.querySelector('[data-key="type"]').options]
+      .filter(option => option.value)
+      .forEach(option => triggerActionType.appendChild(new Option(option.textContent, option.value)));
 
     function syncEvent() {
       const value = triggerEvent.value;
@@ -21,11 +28,19 @@ window.RoleBuilder.Triggers = {
         card._finishedActionCard = null;
       }
 
-      const show = trigger.checked && triggerEvent.value === 'Target je određeni team ili kategorija';
+      const show = trigger.checked && triggerEvent.value === 'Target je određeni team ili Character Type';
       triggerTargetFields.forEach(field => field.hidden = !show);
       if (!show) {
         card.querySelector('[data-key="triggerTargetTeam"]').value = '';
-        card.querySelector('[data-key="triggerTargetCategory"]').value = '';
+        card.querySelector('[data-key="triggerTargetCharacterType"]').value = '';
+      }
+
+      // VIS-15
+      const showActionCondition = trigger.checked && triggerEvent.value === 'Meta ima akciju određenog tipa';
+      triggerActionFields.forEach(field => field.hidden = !showActionCondition);
+      if (!showActionCondition) {
+        card.querySelector('[data-key="triggerActionMatch"]').selectedIndex = 0;
+        triggerActionType.selectedIndex = 0;
       }
       window.RoleBuilder.Summary.update();
     }

@@ -1,8 +1,7 @@
-
 {
   "name": "Chef",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
@@ -13,7 +12,7 @@
       "phaseRule": "Samo prve noći",
       "uses": "Jednom",
       "targetType": "none",
-      "infoType": "Broj parova team/category",
+      "infoType": "Broj parova team/Character Type",
       "infoScope": "Team",
       "corrupted": false
     }

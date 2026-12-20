@@ -1,8 +1,7 @@
-
 {
   "name": "Virgin",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
@@ -18,7 +17,7 @@
       "triggerEvent": "Nominator je određeni team ili kategorija",
       "triggerSourceAction": "targetAction:1",
       "triggerTargetTeam": "Good",
-      "triggerTargetCategory": "Townsfolk",
+      "triggerTargetCharacterType": "Townsfolk",
       "uses": "Jednom",
       "targetType": "chooses",
       "targetWho": "Igrača koji je pokrenuo trigger",

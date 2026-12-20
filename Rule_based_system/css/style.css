@@ -337,20 +337,6 @@
             border-color: var(--accent);
         }
 
-        .ability-sentence {
-            font-size: 15px;
-            line-height: 2.1;
-            margin: 0;
-        }
-
-        .ability-sentence select {
-            display: inline-block;
-            width: auto;
-            padding: 4px 8px;
-            font-weight: 700;
-            color: #d9d2ff;
-        }
-
         .add-ability {
             display: flex;
             gap: 9px;
@@ -363,6 +349,43 @@
 
         [hidden] {
             display: none !important;
+        }
+
+        /* Režim pravljenja komponente (js/components.js) */
+        .cmp-only {
+            display: none !important;
+        }
+
+        .component-mode label.cmp-only {
+            display: flex !important;
+        }
+
+        .component-mode section.cmp-only {
+            display: block !important;
+        }
+
+        .component-mode [hidden] .cmp-only {
+            display: none !important;
+        }
+
+        .variable-toggle {
+            font-size: 11px;
+            color: #c4b5fd;
+        }
+
+        .component-builder {
+            border-color: var(--accent2);
+        }
+
+        .component-error {
+            color: #f2a0a0;
+            font-size: 12px;
+            min-height: 1em;
+            margin: 10px 0 0;
+        }
+
+        .ability-params {
+            margin-top: 4px;
         }
 
         @media(max-width:850px) {

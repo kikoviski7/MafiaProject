@@ -1,8 +1,7 @@
-
 {
   "name": "Mayor",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
@@ -20,7 +19,10 @@
       "triggerTargetWho": "Sebe",
       "uses": "Beskonačno",
       "targetType": "chooses",
-      "targetWho": "Sve osim sebe",
+      "targetWho": "Sve",
+      "targetExceptions": [
+        "self"
+      ],
       "targetCount": "1",
       "chooser": "Narator"
     }

@@ -1,0 +1,78 @@
+{
+  "components": [
+    {
+      "id": "c-washerwoman",
+      "name": "1 od 2 igrača je određeni Character Type",
+      "params": [
+        {
+          "name": "targetRestriction",
+          "action": 1,
+          "field": "targetRestriction",
+          "label": "Akcija 1 · Team / Character Type ograničenje",
+          "input": "select",
+          "options": [
+            "Townsfolk",
+            "Outsider",
+            "Minion",
+            "Demon"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": "Dobijanje informacije",
+          "trigger": false,
+          "triggerEvent": "Početak faze",
+          "phase": "night",
+          "phaseRule": "",
+          "uses": "Jednom",
+          "targetType": "chooses",
+          "targetWho": "Samo određeni Character Type",
+          "targetRestriction": "Townsfolk",
+          "targetCount": "1",
+          "actionMode": "passive",
+          "chooser": "Narator",
+          "repeatLimit": "",
+          "repeatCooldown": "",
+          "infoType": "Uloga mete",
+          "corrupted": true,
+          "corruptionMethod": "Narator određuje",
+          "falseInfo": ""
+        },
+        {
+          "type": "Korumpiranje",
+          "trigger": true,
+          "triggerEvent": "actionFinished:1",
+          "uses": "Jednom",
+          "effectDuration": "do kraja faze",
+          "targetType": "chooses",
+          "targetWho": "Sebe",
+          "actionMode": "passive",
+          "repeatLimit": "",
+          "repeatCooldown": ""
+        },
+        {
+          "type": "Dobijanje informacije",
+          "trigger": true,
+          "triggerEvent": "actionFinished:2",
+          "uses": "Jednom",
+          "targetType": "chooses",
+          "targetWho": "Sve",
+          "targetExceptions": [
+            "self",
+            "targetAction:1"
+          ],
+          "targetCount": "1",
+          "actionMode": "passive",
+          "chooser": "Narator",
+          "repeatLimit": "",
+          "repeatCooldown": "",
+          "infoType": "Uloga mete",
+          "corrupted": true,
+          "corruptionMethod": "Unapred definisana informacija",
+          "falseInfo": "Rezultat iz akcije #1"
+        }
+      ]
+    }
+  ]
+}

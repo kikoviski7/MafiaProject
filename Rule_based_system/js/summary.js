@@ -30,7 +30,7 @@ window.RoleBuilder.Summary = {
 
     addSection('Osnovne informacije', [
       ['Ime uloge', document.getElementById('roleName').value], ['Tim', RB.roleTeam.value],
-      ['Kategorija', RB.roleCategory.value], ['Uslovi pobede', document.getElementById('winCondition').value]
+      ['Character Type', RB.roleCharacterType.value], ['Uslovi pobede', document.getElementById('winCondition').value]
     ]);
 
     if (nonTrigger.length > 1) {
@@ -52,12 +52,15 @@ window.RoleBuilder.Summary = {
       const list = document.createElement('ul'); list.className = 'summary-list';
       const entries = [
         ['Trigger', a.trigger], ['Trigger event', a.triggerEvent && a.triggerEvent.startsWith('actionFinished:') ? `Kada se završila akcija #${a.triggerEvent.split(':')[1]}` : a.triggerEvent], ['Team targeta', a.triggerTargetTeam],
-        ['Kategorija targeta', a.triggerTargetCategory], ['Faza korišćenja', a.phase], ['Pravilo faze', a.phaseRule],
+        ['Character Type targeta', a.triggerTargetCharacterType],
+        ['Uslov nad akcijama mete', a.triggerActionMatch && `${a.triggerActionMatch} „${a.triggerActionType}"`], ['Faza korišćenja', a.phase], ['Pravilo faze', a.phaseRule],
         ['Broj faza (N)', a.phaseN], ['Broj korišćenja', a.uses], ['Maksimalan broj korišćenja', a.usesCount],
         ['Trajanje efekta akcije', a.effectDuration], ['Novi tim uloge', a.changeTeam], ['Tip biranja mete', a.targetType],
         ['Broj meta', a.targetCount], ['Ko bira', a.chooser], ['Koga može da odabere', a.targetWho],
+        ['Izuzeci', a.targetExceptions && a.targetExceptions
+          .map(value => value === 'self' ? 'Sebe' : `Meta iz akcije #${value.split(':')[1]}`).join(', ')],
         ['Tip akcije', a.actionMode === 'passive' ? 'Pasivna' : 'Aktivna'],
-        ['Team / category ograničenje', a.targetRestriction], ['Pravac biranja suseda', a.direction],
+        ['Team / Character Type ograničenje', a.targetRestriction], ['Pravac biranja suseda', a.direction],
         ['Udaljenost', a.distance], ['Limit ponavljanja iste mete', a.repeatLimit],
         ['Broj narednih zabrana', a.repeatCooldown]
       ];

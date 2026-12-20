@@ -1,7 +1,7 @@
 {
   "name": "Washerwoman",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
@@ -12,7 +12,10 @@
       "phaseRule": "Svaki put kada je faza aktivna",
       "uses": "Jednom",
       "targetType": "chooses",
-      "targetWho": "Sve osim sebe",
+      "targetWho": "Sve",
+      "targetExceptions": [
+        "self"
+      ],
       "targetCount": "2",
       "actionMode": "passive",
       "chooser": "Narator",

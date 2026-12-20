@@ -1,7 +1,7 @@
 {
   "name": "Snake Charmer",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
@@ -21,9 +21,9 @@
     {
       "type": "Menjanje tima",
       "trigger": true,
-      "triggerEvent": "Target je određeni team ili kategorija",
+      "triggerEvent": "Target je određeni team ili Character Type",
       "triggerTargetTeam": "Evil",
-      "triggerTargetCategory": "Demon",
+      "triggerTargetCharacterType": "Demon",
       "uses": "Jednom",
       "effectDuration": "Trajno",
       "changeTeam": "Good",
@@ -37,9 +37,9 @@
     {
       "type": "Custom akcija",
       "trigger": true,
-      "triggerEvent": "Target je određeni team ili kategorija",
+      "triggerEvent": "Target je određeni team ili Character Type",
       "triggerTargetTeam": "Evil",
-      "triggerTargetCategory": "Demon",
+      "triggerTargetCharacterType": "Demon",
       "uses": "Jednom",
       "effectDuration": "Trajno",
       "targetType": "chooses",
@@ -52,9 +52,9 @@
     {
       "type": "Sprečavanje",
       "trigger": true,
-      "triggerEvent": "Target je određeni team ili kategorija",
+      "triggerEvent": "Target je određeni team ili Character Type",
       "triggerTargetTeam": "Evil",
-      "triggerTargetCategory": "Demon",
+      "triggerTargetCharacterType": "Demon",
       "uses": "Jednom",
       "effectDuration": "Trajno",
       "targetType": "chooses",

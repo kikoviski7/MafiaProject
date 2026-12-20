@@ -1,8 +1,7 @@
-
 {
   "name": "Empath",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
@@ -18,7 +17,7 @@
       "chooser": "Igrač",
       "direction": "Levo i desno",
       "distance": "",
-      "infoType": "Broj parova team/category",
+      "infoType": "Broj parova team/Character Type",
       "infoScope": "Team",
       "corrupted": false
     }

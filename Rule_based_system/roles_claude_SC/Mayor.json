@@ -1,7 +1,7 @@
 {
   "name": "Mayor",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom. Dobri tim pobeđuje i ako su ostala tri živa igrača, a tog dana nije bilo pogubljenja.",
   "actions": [
     {
@@ -20,7 +20,10 @@
       "uses": "Beskonačno",
       "effectDuration": "do kraja faze",
       "targetType": "chooses",
-      "targetWho": "Sve osim sebe",
+      "targetWho": "Sve",
+      "targetExceptions": [
+        "self"
+      ],
       "targetCount": "1",
       "actionMode": "passive",
       "chooser": "Narator",

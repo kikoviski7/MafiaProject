@@ -1,7 +1,7 @@
 {
   "name": "Empath",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
@@ -20,7 +20,7 @@
       "chooser": "Narator",
       "repeatLimit": "",
       "repeatCooldown": "",
-      "infoType": "Broj parova team/category",
+      "infoType": "Broj parova team/Character Type",
       "infoScope": "Evil: koliko od dve mete pripada Evil timu (0, 1 ili 2)",
       "corrupted": false
     }

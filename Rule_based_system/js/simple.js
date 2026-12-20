@@ -9,36 +9,36 @@
   const form = el('simpleForm');
   const container = el('abilitiesContainer');
   const roleTeam = el('roleTeam');
-  const roleCategory = el('roleCategory');
+  const roleCharacterType = el('roleCharacterType');
   const textFields = { name: 'roleName', winCondition: 'winCondition', buffs: 'buffs', debuffs: 'debuffs' };
 
-  const emptyState = () => ({ name: '', team: '', category: '', winCondition: '', buffs: '', debuffs: '', abilities: [] });
+  const emptyState = () => ({ name: '', team: '', characterType: '', winCondition: '', buffs: '', debuffs: '', abilities: [] });
   let state = emptyState();
 
   // OPT-01 (ista pravila kao u js/main.js).
-  const categoriesByTeam = { Good: ['Townsfolk', 'Outsider'], Evil: ['Demon', 'Minion'] };
-  function syncCategories() {
-    const options = categoriesByTeam[roleTeam.value] || [];
-    roleCategory.innerHTML = '';
+  const characterTypesByTeam = { Good: ['Townsfolk', 'Outsider'], Evil: ['Demon', 'Minion'] };
+  function syncCharacterTypes() {
+    const options = characterTypesByTeam[roleTeam.value] || [];
+    roleCharacterType.innerHTML = '';
     const placeholder = document.createElement('option');
     placeholder.value = '';
-    placeholder.textContent = roleTeam.value ? 'Izaberi kategoriju' : 'Prvo izaberi tim';
-    roleCategory.appendChild(placeholder);
-    options.forEach(category => {
+    placeholder.textContent = roleTeam.value ? 'Izaberi Character Type' : 'Prvo izaberi tim';
+    roleCharacterType.appendChild(placeholder);
+    options.forEach(characterType => {
       const option = document.createElement('option');
-      option.value = category;
-      option.textContent = category;
-      roleCategory.appendChild(option);
+      option.value = characterType;
+      option.textContent = characterType;
+      roleCharacterType.appendChild(option);
     });
-    roleCategory.value = options.includes(state.category) ? state.category : '';
-    state.category = roleCategory.value;
+    roleCharacterType.value = options.includes(state.characterType) ? state.characterType : '';
+    state.characterType = roleCharacterType.value;
   }
 
   function writeForm() {
     Object.entries(textFields).forEach(([key, id]) => { el(id).value = state[key] ?? ''; });
     roleTeam.value = state.team ?? '';
     state.team = roleTeam.value;
-    syncCategories();
+    syncCharacterTypes();
   }
 
   // --- Prikaz sposobnosti ----------------------------------------------------
@@ -67,35 +67,55 @@
     return count === 1 ? `akcija #${first}` : `akcije #${first}–#${first + count - 1}`;
   }
 
-  function renderPattern(ability, index, firstNumber) {
-    const pattern = T.byId[ability.id];
-    const card = document.createElement('div');
-    card.className = 'action';
-    card.appendChild(makeTitle(index, pattern.title, 'Sposobnost'));
-
-    const sentence = document.createElement('p');
-    sentence.className = 'ability-sentence';
-    pattern.sentence.forEach(part => {
-      if (typeof part === 'string') {
-        sentence.appendChild(document.createTextNode(part));
+  // Padajući meni ili polje za broj za jedan parametar komponente.
+  function paramInput(ability, param) {
+    let input;
+    if (param.input === 'select') {
+      input = document.createElement('select');
+      param.options.forEach(value => input.appendChild(new Option(value, value)));
+    } else {
+      input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.step = '1';
+      input.className = 'ability-number';
+    }
+    input.setAttribute('aria-label', param.label);
+    input.title = param.label;
+    input.value = ability.params[param.name] ?? '';
+    input.addEventListener('change', () => {
+      if (param.input === 'number' && !T.validParamValue(param, input.value)) {
+        input.value = ability.params[param.name] ?? '';
         return;
       }
-      const def = pattern.params[part.param];
-      const select = document.createElement('select');
-      select.setAttribute('aria-label', def.label);
-      def.options.forEach(value => {
-        const option = document.createElement('option');
-        option.value = value;
-        option.textContent = value;
-        select.appendChild(option);
-      });
-      select.value = ability.params[part.param];
-      select.addEventListener('change', () => { ability.params[part.param] = select.value; });
-      sentence.appendChild(select);
+      ability.params[param.name] = input.value;
     });
-    card.appendChild(sentence);
+    return input;
+  }
 
-    const size = pattern.expand(ability.params, 0).length;
+  // CMP-04: komponenta se prikazuje kao naziv; svaki parametar je polje sa nazivom polja
+  // iz napredne forme (padajući meni ili broj).
+  function renderComponent(ability, index, firstNumber) {
+    const component = RB.Library.get(ability.id);
+    const card = document.createElement('div');
+    card.className = 'action';
+    card.appendChild(makeTitle(index, component.name, 'Komponenta'));
+
+    if (component.params.length) {
+      const grid = document.createElement('div');
+      grid.className = 'grid ability-params';
+      component.params.forEach(param => {
+        const field = document.createElement('div');
+        field.className = 'field';
+        const label = document.createElement('label');
+        label.textContent = param.label;
+        field.append(label, paramInput(ability, param));
+        grid.appendChild(field);
+      });
+      card.appendChild(grid);
+    }
+
+    const size = component.actions.length;
     const note = document.createElement('p');
     note.className = 'inline-note';
     note.textContent = `U naprednoj verziji: ${actionRange(firstNumber, size)}.`;
@@ -120,7 +140,7 @@
 
     const note = document.createElement('p');
     note.className = 'inline-note';
-    note.textContent = `Nijedna jednostavna sposobnost ne odgovara ovoj akciji (${actionRange(firstNumber, 1)}). Menja se u naprednoj verziji.`;
+    note.textContent = `Nijedna komponenta iz biblioteke ne odgovara ovoj akciji (${actionRange(firstNumber, 1)}). Menja se u naprednoj verziji.`;
     card.appendChild(note);
     return { card, size: 1 };
   }
@@ -136,8 +156,8 @@
     }
     let number = 1;
     state.abilities.forEach((ability, index) => {
-      const { card, size } = ability.kind === 'pattern'
-        ? renderPattern(ability, index, number)
+      const { card, size } = ability.kind === 'component'
+        ? renderComponent(ability, index, number)
         : renderRaw(ability, index, number);
       container.appendChild(card);
       number += size;
@@ -174,17 +194,22 @@
   Object.entries(textFields).forEach(([key, id]) => {
     el(id).addEventListener('input', () => { state[key] = el(id).value; });
   });
-  roleTeam.addEventListener('change', () => { state.team = roleTeam.value; syncCategories(); });
-  roleCategory.addEventListener('change', () => { state.category = roleCategory.value; });
+  roleTeam.addEventListener('change', () => { state.team = roleTeam.value; syncCharacterTypes(); });
+  roleCharacterType.addEventListener('change', () => { state.characterType = roleCharacterType.value; });
 
-  const picker = el('patternPicker');
-  T.patterns.forEach(pattern => {
-    const option = document.createElement('option');
-    option.value = pattern.id;
-    option.textContent = pattern.title;
-    picker.appendChild(option);
-  });
-  el('addAbility').addEventListener('click', () => {
+  // CMP-01: izbor nudi sve komponente iz biblioteke.
+  const picker = el('componentPicker');
+  const addButton = el('addAbility');
+  function fillPicker() {
+    const components = RB.Library.all();
+    picker.innerHTML = '';
+    components.forEach(component => picker.appendChild(new Option(component.name, component.id)));
+    if (!components.length) picker.appendChild(new Option('Biblioteka je prazna', ''));
+    picker.disabled = addButton.disabled = !components.length;
+  }
+  fillPicker();
+  addButton.addEventListener('click', () => {
+    if (!picker.value) return;
     state.abilities.push(T.newAbility(picker.value));
     render();
   });

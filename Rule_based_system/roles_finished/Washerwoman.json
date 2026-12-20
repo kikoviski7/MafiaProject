@@ -1,8 +1,10 @@
 {
   "name": "Washerwoman",
   "team": "Good",
-  "category": "Townsfolk",
+  "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
+  "buffs": "",
+  "debuffs": "",
   "actions": [
     {
       "type": "Dobijanje informacije",
@@ -12,7 +14,10 @@
       "phaseRule": "",
       "uses": "Jednom",
       "targetType": "chooses",
-      "targetWho": "Samo određeni team",
+      "targetWho": "Samo određeni Character Type",
+      "targetExceptions": [
+        "self"
+      ],
       "targetRestriction": "Townsfolk",
       "targetCount": "1",
       "actionMode": "passive",
@@ -20,7 +25,9 @@
       "repeatLimit": "",
       "repeatCooldown": "",
       "infoType": "Uloga mete",
-      "corrupted": false
+      "corrupted": true,
+      "corruptionMethod": "Narator određuje",
+      "falseInfo": ""
     },
     {
       "type": "Korumpiranje",
@@ -40,7 +47,11 @@
       "triggerEvent": "actionFinished:2",
       "uses": "Jednom",
       "targetType": "chooses",
-      "targetWho": "Sve osim sebe",
+      "targetWho": "Sve",
+      "targetExceptions": [
+        "self",
+        "targetAction:1"
+      ],
       "targetCount": "1",
       "actionMode": "passive",
       "chooser": "Narator",
@@ -51,7 +62,5 @@
       "corruptionMethod": "Unapred definisana informacija",
       "falseInfo": "Rezultat iz akcije #1"
     }
-  ],
-  "buffs": "",
-  "debuffs": ""
+  ]
 }

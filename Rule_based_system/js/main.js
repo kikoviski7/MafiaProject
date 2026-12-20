@@ -6,26 +6,26 @@ window.RoleBuilder = window.RoleBuilder || {};
   RB.container = document.getElementById('actionsContainer');
   RB.template = document.getElementById('actionTemplate');
   RB.roleTeam = document.getElementById('roleTeam');
-  RB.roleCategory = document.getElementById('roleCategory');
+  RB.roleCharacterType = document.getElementById('roleCharacterType');
 
-  const categoriesByTeam = { Good: ['Townsfolk', 'Outsider'], Evil: ['Demon', 'Minion'] };
-  function syncCategories() {
+  const characterTypesByTeam = { Good: ['Townsfolk', 'Outsider'], Evil: ['Demon', 'Minion'] };
+  function syncCharacterTypes() {
     const selectedTeam = RB.roleTeam.value;
-    const previousCategory = RB.roleCategory.value;
-    RB.roleCategory.innerHTML = '';
+    const previousCharacterType = RB.roleCharacterType.value;
+    RB.roleCharacterType.innerHTML = '';
     const placeholder = document.createElement('option');
     placeholder.value = '';
-    placeholder.textContent = selectedTeam ? 'Izaberi kategoriju' : 'Prvo izaberi tim';
-    RB.roleCategory.appendChild(placeholder);
-    (categoriesByTeam[selectedTeam] || []).forEach(category => {
-      const option = document.createElement('option'); option.value = category; option.textContent = category;
-      RB.roleCategory.appendChild(option);
+    placeholder.textContent = selectedTeam ? 'Izaberi Character Type' : 'Prvo izaberi tim';
+    RB.roleCharacterType.appendChild(placeholder);
+    (characterTypesByTeam[selectedTeam] || []).forEach(characterType => {
+      const option = document.createElement('option'); option.value = characterType; option.textContent = characterType;
+      RB.roleCharacterType.appendChild(option);
     });
-    if ((categoriesByTeam[selectedTeam] || []).includes(previousCategory)) RB.roleCategory.value = previousCategory;
+    if ((characterTypesByTeam[selectedTeam] || []).includes(previousCharacterType)) RB.roleCharacterType.value = previousCharacterType;
     RB.Summary.update();
   }
 
-  RB.roleTeam.addEventListener('change', syncCategories);
+  RB.roleTeam.addEventListener('change', syncCharacterTypes);
   document.getElementById('addAction').addEventListener('click', () => RB.Actions.add());
   document.getElementById('downloadJson').addEventListener('click', () => RB.Export.download());
   RB.form.addEventListener('input', () => RB.Summary.update());
@@ -33,15 +33,16 @@ window.RoleBuilder = window.RoleBuilder || {};
   RB.form.addEventListener('reset', () => {
     setTimeout(() => {
       RB.container.innerHTML = '';
-      syncCategories();
+      syncCharacterTypes();
       RB.Actions.add();
       RB.Summary.update();
     }, 0);
   });
 
-  syncCategories();
+  syncCharacterTypes();
   RB.Actions.add();
   RB.Summary.update();
+  RB.Components.init();
 
   document.getElementById('importJson').addEventListener('click', () => {
   document.getElementById('importJsonFile').click();

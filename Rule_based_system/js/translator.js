@@ -5,83 +5,18 @@
 // nazad u akcije.
 //
 // Sposobnost je jedno od:
-//   { kind: 'pattern', id, params, source }  — grupa akcija prepoznata kao obrazac
-//   { kind: 'raw', action, source }          — akcija koju nijedan obrazac ne pokriva
+//   { kind: 'component', id, params, source } — grupa akcija prepoznata kao komponenta iz biblioteke
+//   { kind: 'raw', action, source }           — akcija koju nijedna komponenta ne pokriva
 // `source` su redni brojevi (od 1) akcija u ulaznom JSON-u, ili [] za novu sposobnost.
 //
-// Obrazac definiše samo `expand(params, offset)`. Prepoznavanje isproba sve kombinacije
-// vrednosti parametara, razvije obrazac i uporedi rezultat sa akcijama (TRN-01), pa
-// `match` i `expand` ne mogu da se raziđu.
+// Komponente nisu u kodu: korisnik ih pravi u naprednoj verziji i čuvaju se u biblioteci
+// (js/library.js). Komponenta se razvija tako što se njene reference pomere za broj akcija
+// ispred nje i parametri upišu u svoja polja (expand). Prepoznavanje razvije komponentu sa
+// vrednostima parametara uzetim iz same uloge i uporedi (TRN-01), pa match i expand ne
+// mogu da se raziđu.
 window.RoleBuilder = window.RoleBuilder || {};
 window.RoleBuilder.Translator = (() => {
-  const characterTypes = ['Townsfolk', 'Outsider', 'Minion', 'Demon'];
-
-  const patterns = [
-    {
-      // Washerwoman / Librarian / Investigator: "1 of 2" je fiksno, menja se samo character type.
-      id: 'oneOfTwoCharacterType',
-      title: '1 od 2 igrača je određeni character type',
-      params: {
-        characterType: { label: 'Character type', options: characterTypes, default: 'Townsfolk' }
-      },
-      sentence: ['You start knowing that 1 of 2 players is a particular ', { param: 'characterType' }, '.'],
-      // offset = broj akcija pre ove grupe; akcija k grupe ima redni broj offset + k.
-      expand({ characterType }, offset) {
-        const n = k => offset + k;
-        return [
-          {
-            type: 'Dobijanje informacije',
-            trigger: false,
-            triggerEvent: 'Početak faze',
-            phase: 'night',
-            phaseRule: 'Svaki put kada je faza aktivna',
-            uses: 'Jednom',
-            targetType: 'chooses',
-            targetWho: 'Samo određeni team',
-            targetRestriction: characterType,
-            targetCount: '1',
-            actionMode: 'passive',
-            chooser: 'Narator',
-            repeatLimit: '',
-            repeatCooldown: '',
-            infoType: 'Uloga mete',
-            corrupted: false
-          },
-          {
-            type: 'Korumpiranje',
-            trigger: true,
-            triggerEvent: `actionFinished:${n(1)}`,
-            uses: 'Jednom',
-            effectDuration: 'do kraja faze',
-            targetType: 'chooses',
-            targetWho: 'Sebe',
-            actionMode: 'passive',
-            repeatLimit: '',
-            repeatCooldown: ''
-          },
-          {
-            type: 'Dobijanje informacije',
-            trigger: true,
-            triggerEvent: `actionFinished:${n(2)}`,
-            uses: 'Jednom',
-            targetType: 'chooses',
-            targetWho: 'Sve osim sebe',
-            targetCount: '1',
-            actionMode: 'passive',
-            chooser: 'Narator',
-            repeatLimit: '',
-            repeatCooldown: '',
-            infoType: 'Uloga mete',
-            corrupted: true,
-            corruptionMethod: 'Unapred definisana informacija',
-            falseInfo: `Rezultat iz akcije #${n(1)}`
-          }
-        ];
-      }
-    }
-  ];
-
-  const byId = Object.fromEntries(patterns.map(pattern => [pattern.id, pattern]));
+  const library = () => window.RoleBuilder.Library;
 
   // --- Poređenje akcija (TRN-01) ---------------------------------------------
 
@@ -91,6 +26,7 @@ window.RoleBuilder.Translator = (() => {
   function normalize(action) {
     const result = {};
     Object.entries(action).forEach(([key, value]) => {
+      if (Array.isArray(value)) value = value.join(',');
       if (value === '' || value === null || value === undefined || value === false) return;
       result[key] = String(value);
     });
@@ -106,22 +42,11 @@ window.RoleBuilder.Translator = (() => {
     return keys.length === Object.keys(y).length && keys.every(key => x[key] === y[key]);
   }
 
-  function paramCombinations(pattern) {
-    return Object.entries(pattern.params).reduce(
-      (combos, [name, def]) => combos.flatMap(combo => def.options.map(option => ({ ...combo, [name]: option }))),
-      [{}]
-    );
-  }
-
-  function matchAt(pattern, actions, index) {
-    for (const params of paramCombinations(pattern)) {
-      const expected = pattern.expand(params, index);
-      if (index + expected.length > actions.length) continue;
-      if (expected.every((action, k) => sameAction(action, actions[index + k]))) {
-        return { params, size: expected.length };
-      }
-    }
-    return null;
+  // CMP-04: vrednost parametra je ispravna ako je jedna od opcija, odnosno ceo broj ≥ 0 ili prazno.
+  function validParamValue(param, value) {
+    const text = value === undefined || value === null ? '' : String(value);
+    if (param.input === 'select') return param.options.includes(text);
+    return text === '' || /^\d+$/.test(text);
   }
 
   // --- Reference između akcija -----------------------------------------------
@@ -133,6 +58,12 @@ window.RoleBuilder.Translator = (() => {
     const triggerEvent = String(action.triggerEvent || '');
     if (chooser.startsWith('targetAction:')) refs.push(Number(chooser.split(':')[1]));
     if (action.trigger && triggerEvent.startsWith('actionFinished:')) refs.push(Number(triggerEvent.split(':')[1]));
+    (action.targetExceptions || []).forEach(value => {
+      if (String(value).startsWith('targetAction:')) refs.push(Number(value.split(':')[1]));
+    });
+    if (typeof action.falseInfo === 'string') {
+      [...action.falseInfo.matchAll(/akcij\w* #(\d+)/gi)].forEach(m => refs.push(Number(m[1])));
+    }
     return refs;
   }
 
@@ -151,11 +82,56 @@ window.RoleBuilder.Translator = (() => {
     if (copy.trigger && String(copy.triggerEvent || '').startsWith('actionFinished:')) {
       copy.triggerEvent = `actionFinished:${lookup(Number(copy.triggerEvent.split(':')[1]))}`;
     }
+    if (Array.isArray(copy.targetExceptions)) {
+      copy.targetExceptions = copy.targetExceptions.map(value => (String(value).startsWith('targetAction:')
+        ? `targetAction:${lookup(Number(value.split(':')[1]))}` : value));
+    }
     if (typeof copy.falseInfo === 'string') {
       copy.falseInfo = copy.falseInfo.replace(/(akcij\w* #)(\d+)/gi,
-        (whole, prefix, number) => (number in map ? prefix + map[number] : whole));
+        (whole, prefix, number) => prefix + lookup(Number(number)));
     }
     return copy;
+  }
+
+  // Pomera sve reference akcija za `offset` (komponenta broji od 1, uloga od offset + 1).
+  function shift(actions, offset) {
+    const map = {};
+    actions.forEach((_, k) => { map[k + 1] = offset + k + 1; });
+    return actions.map((action, k) => remap(action, map, offset + k + 1));
+  }
+
+  // --- Komponente ------------------------------------------------------------
+
+  // Komponenta -> akcije uloge koje počinju posle `offset` akcija.
+  function expand(component, params, offset) {
+    const actions = shift(component.actions, offset);
+    component.params.forEach(param => {
+      actions[param.action - 1][param.field] = params[param.name] ?? '';
+    });
+    return actions;
+  }
+
+  // Da li akcije od pozicije `index` odgovaraju komponenti? Vraća vrednosti parametara ili null.
+  function matchAt(component, actions, index) {
+    const size = component.actions.length;
+    if (index + size > actions.length) return null;
+
+    const params = {};
+    for (const param of component.params) {
+      const value = actions[index + param.action - 1][param.field];
+      if (!validParamValue(param, value)) return null;
+      params[param.name] = value === undefined ? '' : String(value);
+    }
+
+    const expected = expand(component, params, index);
+    return expected.every((action, k) => sameAction(action, actions[index + k])) ? params : null;
+  }
+
+  // Komponenta za sposobnost; baca grešku ako je u međuvremenu obrisana iz biblioteke.
+  function componentFor(ability) {
+    const component = library().get(ability.id);
+    if (!component) throw new Error(`Komponenta „${ability.name || ability.id}" više ne postoji u biblioteci.`);
+    return component;
   }
 
   // --- Javni API -------------------------------------------------------------
@@ -164,24 +140,29 @@ window.RoleBuilder.Translator = (() => {
   function toSimple(role) {
     const { actions = [], ...rest } = role;
     const referenced = new Set(actions.flatMap(references));
+    const components = library().all();
     const abilities = [];
 
     let index = 0;
     while (index < actions.length) {
+      // CMP-08: na istoj poziciji pobeđuje duža komponenta, pa ranije dodata.
       let found = null;
-      for (const pattern of patterns) {
-        const match = matchAt(pattern, actions, index);
-        if (match) { found = { pattern, ...match }; break; }
-      }
+      components.forEach(component => {
+        if (found && found.component.actions.length >= component.actions.length) return;
+        const params = matchAt(component, actions, index);
+        if (params) found = { component, params };
+      });
 
       if (found) {
+        const size = found.component.actions.length;
         abilities.push({
-          kind: 'pattern',
-          id: found.pattern.id,
+          kind: 'component',
+          id: found.component.id,
+          name: found.component.name,
           params: found.params,
-          source: Array.from({ length: found.size }, (_, k) => index + k + 1)
+          source: Array.from({ length: size }, (_, k) => index + k + 1)
         });
-        index += found.size;
+        index += size;
         continue;
       }
 
@@ -204,16 +185,21 @@ window.RoleBuilder.Translator = (() => {
 
     abilities.forEach(ability => {
       const offset = built.length;
-      const produced = ability.kind === 'pattern'
-        ? byId[ability.id].expand(ability.params, offset)
+      const produced = ability.kind === 'component'
+        ? expand(componentFor(ability), ability.params, offset)
         : [ability.action];
       (ability.source || []).forEach((old, k) => { map[old] = offset + k + 1; });
       produced.forEach(action => built.push({ action, raw: ability.kind === 'raw' }));
     });
 
-    // Obrasci već prave ispravne reference; prepisuju se samo napredne akcije.
+    // Komponente već prave ispravne reference; prepisuju se samo napredne akcije.
     const actions = built.map(({ action, raw }, k) => (raw ? remap(action, map, k + 1) : action));
     return { ...rest, actions };
+  }
+
+  // Broj akcija u koje se sposobnost razvija.
+  function size(ability) {
+    return ability.kind === 'component' ? componentFor(ability).actions.length : 1;
   }
 
   // Indeksi sposobnosti koje bi ostale bez reference kad se sposobnost `index` obriše.
@@ -226,13 +212,17 @@ window.RoleBuilder.Translator = (() => {
       .map(({ k }) => k);
   }
 
+  // Nova sposobnost iz komponente: parametri dobijaju vrednosti zapisane u komponenti.
   function newAbility(id) {
-    const pattern = byId[id];
-    const params = Object.fromEntries(
-      Object.entries(pattern.params).map(([name, def]) => [name, def.default ?? def.options[0]])
-    );
-    return { kind: 'pattern', id, params, source: [] };
+    const component = library().get(id);
+    const params = Object.fromEntries(component.params.map(param => {
+      const value = component.actions[param.action - 1][param.field];
+      return [param.name, value === undefined ? '' : String(value)];
+    }));
+    return { kind: 'component', id, name: component.name, params, source: [] };
   }
 
-  return { patterns, byId, characterTypes, toSimple, toAdvanced, dependents, newAbility, references };
+  return {
+    toSimple, toAdvanced, expand, matchAt, size, dependents, newAbility, references, validParamValue
+  };
 })();

@@ -7,7 +7,7 @@ window.RoleBuilder.Export = {
     const data = {
       name: document.getElementById('roleName').value,
       team: RB.roleTeam.value,
-      category: RB.roleCategory.value,
+      characterType: RB.roleCharacterType.value,
       winCondition: document.getElementById('winCondition').value,
       actions: [...RB.container.querySelectorAll('.action')].map(card => RB.Actions.read(card)),
       buffs: document.getElementById('buffs').value,

@@ -1,0 +1,147 @@
+{
+  "description": "Prevođenje uloga iz starih zapisa u trenutni format. Aplikacija ovo ne učitava; koristi se samo preko migrate.js.",
+  "migrations": [
+    {
+      "id": "M-01",
+      "description": "Opcija „Sve osim sebe\" je uklonjena: postaje „Sve\" + izuzetak „self\".",
+      "scope": "action",
+      "when": {
+        "targetWho": "Sve osim sebe"
+      },
+      "set": {
+        "targetWho": "Sve"
+      },
+      "prepend": {
+        "targetExceptions": {
+          "value": "self",
+          "after": "targetWho"
+        }
+      }
+    },
+    {
+      "id": "M-02",
+      "description": "Vrednost „Žive osim sebe\" nikad nije postojala u formi: postaje „Žive\" + izuzetak „self\".",
+      "scope": "action",
+      "when": {
+        "targetWho": "Žive osim sebe"
+      },
+      "set": {
+        "targetWho": "Žive"
+      },
+      "prepend": {
+        "targetExceptions": {
+          "value": "self",
+          "after": "targetWho"
+        }
+      }
+    },
+    {
+      "id": "M-03",
+      "description": "Kategorija uloge je preimenovana u Character Type: ključ „category\" postaje „characterType\".",
+      "scope": "role",
+      "rename": {
+        "category": "characterType"
+      }
+    },
+    {
+      "id": "M-04",
+      "description": "Ključ „triggerTargetCategory\" postaje „triggerTargetCharacterType\".",
+      "scope": "action",
+      "rename": {
+        "triggerTargetCategory": "triggerTargetCharacterType"
+      }
+    },
+    {
+      "id": "M-05",
+      "description": "Opcija „Samo određenu category\" postaje „Samo određeni Character Type\".",
+      "scope": "action",
+      "when": {
+        "targetWho": "Samo određenu category"
+      },
+      "set": {
+        "targetWho": "Samo određeni Character Type"
+      }
+    },
+    {
+      "id": "M-06",
+      "description": "Tip akcije „Menjanje kategorije\" postaje „Menjanje Character Type-a\".",
+      "scope": "action",
+      "when": {
+        "type": "Menjanje kategorije"
+      },
+      "set": {
+        "type": "Menjanje Character Type-a"
+      }
+    },
+    {
+      "id": "M-07",
+      "description": "Trigger „Target je određeni team ili kategorija\" postaje „Target je određeni team ili Character Type\".",
+      "scope": "action",
+      "when": {
+        "triggerEvent": "Target je određeni team ili kategorija"
+      },
+      "set": {
+        "triggerEvent": "Target je određeni team ili Character Type"
+      }
+    },
+    {
+      "id": "M-08",
+      "description": "Vrsta informacije „Broj parova team/category\" postaje „Broj parova team/Character Type\".",
+      "scope": "action",
+      "when": {
+        "infoType": "Broj parova team/category"
+      },
+      "set": {
+        "infoType": "Broj parova team/Character Type"
+      }
+    },
+    {
+      "id": "M-09",
+      "description": "„Samo određeni team\" sa ograničenjem „Townsfolk\" je zapravo Character Type (ograničenje je sada izbor, OPT-06).",
+      "scope": "action",
+      "when": {
+        "targetWho": "Samo određeni team",
+        "targetRestriction": "Townsfolk"
+      },
+      "set": {
+        "targetWho": "Samo određeni Character Type"
+      }
+    },
+    {
+      "id": "M-10",
+      "description": "„Samo određeni team\" sa ograničenjem „Outsider\" je zapravo Character Type (ograničenje je sada izbor, OPT-06).",
+      "scope": "action",
+      "when": {
+        "targetWho": "Samo određeni team",
+        "targetRestriction": "Outsider"
+      },
+      "set": {
+        "targetWho": "Samo određeni Character Type"
+      }
+    },
+    {
+      "id": "M-11",
+      "description": "„Samo određeni team\" sa ograničenjem „Minion\" je zapravo Character Type (ograničenje je sada izbor, OPT-06).",
+      "scope": "action",
+      "when": {
+        "targetWho": "Samo određeni team",
+        "targetRestriction": "Minion"
+      },
+      "set": {
+        "targetWho": "Samo određeni Character Type"
+      }
+    },
+    {
+      "id": "M-12",
+      "description": "„Samo određeni team\" sa ograničenjem „Demon\" je zapravo Character Type (ograničenje je sada izbor, OPT-06).",
+      "scope": "action",
+      "when": {
+        "targetWho": "Samo određeni team",
+        "targetRestriction": "Demon"
+      },
+      "set": {
+        "targetWho": "Samo određeni Character Type"
+      }
+    }
+  ]
+}
