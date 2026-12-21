@@ -7,9 +7,6 @@
     <title>Role Builder — Kreiranje uloge</title>
 
     <link rel="stylesheet" href="css/style.css">
-</head>
-
-<body>
 
     <header>
         <div class="header-top">
@@ -493,7 +490,7 @@
 
                         </div>
 
-                        <div class="grid two neighborFields" hidden style="margin-top:12px">
+                        <div class="grid neighborFields" hidden style="margin-top:12px">
 
                             <div class="field">
                                 <label>Pravac biranja suseda</label>
@@ -510,22 +507,132 @@
                                 <input data-key="distance" type="number" min="1" placeholder="npr. 1">
                             </div>
 
+                            <div class="field">
+                                <label>Koga na toj udaljenosti?</label>
+
+                                <!-- VIS-10: npr. 3 mesta levo: bilo koga od ta 3, ili samo trećeg. -->
+                                <select data-key="neighborRange">
+                                    <option>Bilo koga do te udaljenosti</option>
+                                    <option>Samo igrača tačno na toj udaljenosti</option>
+                                </select>
+                            </div>
+
+                            <div class="field full">
+                                <!-- VIS-10: npr. Empath; bez ovoga mrtav sused znači da tu nema mete. -->
+                                <label class="check">
+                                    <input type="checkbox" data-key="neighborAliveOnly">
+                                    Udaljenost se računa samo preko živih igrača (mrtvi se preskaču)
+                                </label>
+                            </div>
+
                         </div>
 
                         <div class="field targetExceptionsField" style="margin-top:12px">
-                            <label>Izuzeci — koga ne može da odabere</label>
+                            <label>Izuzeci — koga ne može da odabere (sem …)</label>
 
-                            <!-- "Meta iz akcije #n" opcije se dodaju iz js/actions.js (OPT-05). -->
+                            <!-- Koje štikle su dozvoljene zavisi od "Koga može da odabere?" (VIS-16, VAL-07, VAL-08).
+                                 "Meta iz akcije #n" opcije se dodaju iz js/actions.js (OPT-05). -->
                             <div class="checks targetExceptions">
                                 <label class="check">
                                     <input type="checkbox" class="targetException" value="self">
                                     Sebe
                                 </label>
+                                <label class="check">
+                                    <input type="checkbox" class="targetException" value="alive">
+                                    Žive
+                                </label>
+                                <label class="check">
+                                    <input type="checkbox" class="targetException" value="dead">
+                                    Mrtve
+                                </label>
+                                <label class="check">
+                                    <input type="checkbox" class="targetException" value="neighbors">
+                                    Igrače na susednim mestima
+                                </label>
+                                <label class="check">
+                                    <input type="checkbox" class="targetException" value="team">
+                                    Određeni team
+                                </label>
+                                <label class="check">
+                                    <input type="checkbox" class="targetException" value="characterType">
+                                    Određeni Character Type
+                                </label>
                             </div>
 
                             <span class="hint">
                                 Meta iz akcije #n je meta te akcije u istom korišćenju (npr. iste noći).
+                                Nedostupne štikle nemaju smisla uz izabrani tip biranja.
                             </span>
+                        </div>
+
+                        <!-- VIS-17: vrednosti izuzetaka, vidljive samo kad je izuzetak štikliran. -->
+                        <div class="grid two" style="margin-top:12px">
+
+                            <div class="field exceptTeamField" hidden>
+                                <label>Team koji ne može da odabere</label>
+
+                                <select data-key="exceptTeam">
+                                    <option value="">Izaberi</option>
+                                    <option>Good</option>
+                                    <option>Evil</option>
+                                </select>
+                            </div>
+
+                            <div class="field exceptCharacterTypeField" hidden>
+                                <label>Character Type koji ne može da odabere</label>
+
+                                <select data-key="exceptCharacterType">
+                                    <option value="">Izaberi</option>
+                                    <option>Townsfolk</option>
+                                    <option>Outsider</option>
+                                    <option>Minion</option>
+                                    <option>Demon</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="grid exceptNeighborFields" hidden style="margin-top:12px">
+
+                            <div class="field exceptNeighborDirectionField">
+                                <label>Izuzeti susedi — pravac</label>
+
+                                <select data-key="exceptNeighborDirection">
+                                    <option>Levo</option>
+                                    <option>Desno</option>
+                                    <option>Oba smera</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label>Izuzeti susedi — udaljenost</label>
+                                <input data-key="exceptNeighborDistance" type="number" min="1" placeholder="npr. 1">
+                            </div>
+
+                            <div class="field">
+                                <label>Izuzeti susedi — koga na toj udaljenosti?</label>
+
+                                <select data-key="exceptNeighborRange">
+                                    <option>Bilo koga do te udaljenosti</option>
+                                    <option>Samo igrača tačno na toj udaljenosti</option>
+                                </select>
+                            </div>
+
+                            <div class="field full exceptNeighborAliveOnlyField">
+                                <label class="check">
+                                    <input type="checkbox" data-key="exceptNeighborAliveOnly">
+                                    Izuzeti susedi — udaljenost se računa samo preko živih igrača
+                                </label>
+                            </div>
+
+                            <!-- VIS-18 -->
+                            <div class="field full exceptNeighborInheritHint" hidden>
+                                <span class="hint">
+                                    Pravac i način računanja udaljenosti su isti kao kod biranja suseda;
+                                    udaljenost izuzetka mora biti manja od udaljenosti biranja.
+                                </span>
+                            </div>
+
                         </div>
 
                     </div>
@@ -541,7 +648,8 @@
 
                             <div class="field targetCountField">
                                 <label>Koliko meta uloga mora da odabere?</label>
-                                <input data-key="targetCount" type="number" min="1" placeholder="npr. 1">
+                                <!-- VAL-11: ceo broj od 0 do 15. -->
+                                <input data-key="targetCount" type="number" min="0" max="15" step="1" placeholder="npr. 1">
                             </div>
 
                             <div class="field">
@@ -685,6 +793,6 @@
     <script src="js/storage.js" defer></script>
     <script src="js/main.js" defer></script>
 
-</body>
+    </body>
 
 </html>

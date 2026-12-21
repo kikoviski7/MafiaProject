@@ -1,0 +1,32 @@
+{
+  "name": "Empath",
+  "team": "Good",
+  "characterType": "Townsfolk",
+  "winCondition": "Pobedjuje sa timom.",
+  "actions": [
+    {
+      "type": "Dobijanje informacije",
+      "trigger": false,
+      "triggerEvent": "Početak faze",
+      "phase": "night",
+      "phaseRule": "Svaki put kada je faza aktivna",
+      "uses": "Jednom",
+      "targetType": "chooses",
+      "targetWho": "Igrače na susednim mestima",
+      "direction": "Oba smera",
+      "distance": "1",
+      "neighborRange": "Samo igrača tačno na toj udaljenosti",
+      "neighborAliveOnly": true,
+      "targetCount": "2",
+      "actionMode": "passive",
+      "repeatLimit": "",
+      "repeatCooldown": "",
+      "infoType": "Tim mete",
+      "corrupted": true,
+      "corruptionMethod": "Narator određuje",
+      "falseInfo": ""
+    }
+  ],
+  "buffs": "",
+  "debuffs": ""
+}

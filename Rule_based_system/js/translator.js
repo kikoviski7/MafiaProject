@@ -46,7 +46,10 @@ window.RoleBuilder.Translator = (() => {
   function validParamValue(param, value) {
     const text = value === undefined || value === null ? '' : String(value);
     if (param.input === 'select') return param.options.includes(text);
-    return text === '' || /^\d+$/.test(text);
+    if (text === '') return true;
+    if (!/^\d+$/.test(text)) return false;
+    const number = Number(text);
+    return number >= (param.min ?? 0) && (param.max === undefined || number <= param.max);
   }
 
   // --- Reference između akcija -----------------------------------------------

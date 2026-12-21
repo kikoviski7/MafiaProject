@@ -10,7 +10,8 @@
 //   {
 //     "id": "c-...",                 jedinstven, ne menja se
 //     "name": "...",                 naziv; jedino što simple mod prikazuje o komponenti
-//     "params": [ { "name", "action", "field", "label", "input": "select"|"number", "options"?: [...] } ],
+//     "params": [ { "name", "action", "field", "label", "input": "select"|"number", "options"?: [...],
+//                   "min"?: broj, "max"?: broj } ],   min/max samo za "number" (podrazumevano min 0, bez max)
 //     "actions": [ ... ]             napredne akcije; reference (#n) broje se od 1 unutar komponente
 //   }
 // `action` u parametru je redni broj akcije u komponenti (od 1), `field` je data-key polja.
@@ -81,6 +82,11 @@ window.RoleBuilder.Library = (() => {
         }
       } else if (param.input !== 'number') {
         throw new Error(`${where}: parametar „${param.name}" ima nepoznat tip unosa.`);
+      } else {
+        const bound = value => value === undefined || (Number.isInteger(value) && value >= 0);
+        if (!bound(param.min) || !bound(param.max) || (param.max !== undefined && param.max < (param.min ?? 0))) {
+          throw new Error(`${where}: parametar „${param.name}" ima neispravan opseg.`);
+        }
       }
     });
   }

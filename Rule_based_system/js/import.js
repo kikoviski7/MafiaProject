@@ -88,7 +88,7 @@ window.RoleBuilder.Import = {
 
     // IMP-10: vrednosti koje padajući meni ne nudi (npr. stari slobodan tekst) se ne prihvataju.
     cards.forEach((card, index) => {
-      ['targetRestriction', 'triggerTargetCharacterType'].forEach(key => {
+      ['targetRestriction', 'triggerTargetCharacterType', 'neighborRange'].forEach(key => {
         const value = data.actions[index][key];
         const element = card.querySelector(`[data-key="${key}"]`);
         if (value === undefined || value === '' || element.closest('[hidden]')) return;
@@ -107,6 +107,15 @@ window.RoleBuilder.Import = {
       const importedValue = data.actions[index].chooser;
 
       if (!chooser || importedValue === undefined) return;
+
+      // IMP-11: "Ko bira metu?" ne postoji uz "Sebe" i kad su mete određene (VIS-11, VIS-19).
+      if (chooser.closest('[hidden]')) {
+        if (importedValue === 'Igrač') return;
+        throw new Error(
+          `Akcija ${index + 1}: „Ko bira metu?" (${importedValue}) ne postoji kad uloga bira sebe ` +
+          'ili kad su mete određene (bira sve igrače u dometu suseda).'
+        );
+      }
 
       chooser.value = importedValue;
       chooser.dispatchEvent(new Event('change'));
@@ -137,14 +146,42 @@ window.RoleBuilder.Import = {
     });
 
     // Izuzeci: opcije "Meta iz akcije #n" postoje tek posle updateReferences.
+    // Štikla koju forma ne nudi (skrivena ili onemogućena, VIS-16 / VAL-07 / VAL-08) prekida uvoz.
     cards.forEach((card, index) => {
-      const imported = data.actions[index].targetExceptions || [];
+      const actionData = data.actions[index];
+      const imported = actionData.targetExceptions || [];
       imported.forEach(value => {
         const box = [...card.querySelectorAll('.targetException')].find(b => b.value === value);
-        if (!box || box.closest('[hidden]')) {
+        if (!box || box.closest('[hidden]') || box.disabled) {
           throw new Error(`Neispravan izuzetak „${value}" u akciji ${index + 1}.`);
         }
         box.checked = true;
+        RB.Targets.syncExceptions(card);
+      });
+
+      // Vrednosti izuzetaka (VIS-17) su obrisane dok štikle nisu bile štiklirane, pa se upisuju sada.
+      const keys = Object.values(RB.Targets.exceptionFields).flatMap(([, defaults]) => Object.keys(defaults))
+        .filter(key => actionData[key] !== undefined);
+      const write = (element, value) => {
+        if (element.type === 'checkbox') element.checked = Boolean(value);
+        else element.value = value;
+      };
+      const read = element => (element.type === 'checkbox' ? element.checked : element.value);
+      keys.forEach(key => {
+        const element = card.querySelector(`[data-key="${key}"]`);
+        if (element.closest('[hidden]')) {
+          throw new Error(`Akcija ${index + 1}: polje ${key} ne postoji uz ova podešavanja izuzetaka (VIS-17, VIS-18).`);
+        }
+        write(element, actionData[key]);
+      });
+      RB.Targets.syncExceptions(card);
+      // IMP-10 / VAL-09: forma prihvata samo ponuđene vrednosti i dozvoljenu udaljenost.
+      keys.forEach(key => {
+        const element = card.querySelector(`[data-key="${key}"]`);
+        const value = actionData[key];
+        if (String(read(element)) !== String(element.type === 'checkbox' ? Boolean(value) : value)) {
+          throw new Error(`Akcija ${index + 1}: „${value}" nije dozvoljena vrednost za ${key}.`);
+        }
       });
     });
 
@@ -237,13 +274,13 @@ window.RoleBuilder.Import = {
         );
       }
 
-      // IMP-08: izuzeci su lista "self" i "targetAction:n" (akcija iznad koja bira metu).
+      // IMP-08: izuzeci su lista vrsta izuzetaka i "targetAction:n" (akcija iznad koja bira metu).
       if (action.targetExceptions !== undefined) {
         if (!Array.isArray(action.targetExceptions)) {
           throw new Error(`Akcija ${index + 1}: izuzeci moraju biti lista.`);
         }
         action.targetExceptions.forEach(value => {
-          if (value === 'self') return;
+          if (['self', 'alive', 'dead', 'neighbors', 'team', 'characterType'].includes(value)) return;
           const match = /^targetAction:(\d+)$/.exec(String(value));
           const number = match ? Number(match[1]) : NaN;
           if (!match || number < 1 || number > index) {

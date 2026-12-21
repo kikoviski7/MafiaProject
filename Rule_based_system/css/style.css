@@ -170,6 +170,12 @@
             accent-color: var(--accent);
         }
 
+        /* Štikla koja nema smisla uz izabrani tip biranja (npr. izuzeci uz "Sebe"). */
+        .check.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
         .action {
             border: 1px solid #424d60;
             background: #1b2330;

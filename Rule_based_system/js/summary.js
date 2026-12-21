@@ -58,10 +58,17 @@ window.RoleBuilder.Summary = {
         ['Trajanje efekta akcije', a.effectDuration], ['Novi tim uloge', a.changeTeam], ['Tip biranja mete', a.targetType],
         ['Broj meta', a.targetCount], ['Ko bira', a.chooser], ['Koga može da odabere', a.targetWho],
         ['Izuzeci', a.targetExceptions && a.targetExceptions
-          .map(value => value === 'self' ? 'Sebe' : `Meta iz akcije #${value.split(':')[1]}`).join(', ')],
+          .map(value => RB.Targets.exceptionLabels[value] || `Meta iz akcije #${value.split(':')[1]}`).join(', ')],
+        ['Izuzeti team', a.exceptTeam], ['Izuzeti Character Type', a.exceptCharacterType],
+        ['Izuzeti susedi', a.exceptNeighborRange && [
+          a.exceptNeighborDirection || 'isti pravac kao biranje',
+          `udaljenost ${a.exceptNeighborDistance || '?'}`, a.exceptNeighborRange,
+          a.exceptNeighborAliveOnly && 'samo preko živih'
+        ].filter(Boolean).join(', ')],
         ['Tip akcije', a.actionMode === 'passive' ? 'Pasivna' : 'Aktivna'],
         ['Team / Character Type ograničenje', a.targetRestriction], ['Pravac biranja suseda', a.direction],
-        ['Udaljenost', a.distance], ['Limit ponavljanja iste mete', a.repeatLimit],
+        ['Udaljenost', a.distance], ['Koga na toj udaljenosti', a.neighborRange],
+        ['Udaljenost samo preko živih', a.neighborAliveOnly], ['Limit ponavljanja iste mete', a.repeatLimit],
         ['Broj narednih zabrana', a.repeatCooldown]
       ];
       if (a.targetType && a.targetType.startsWith('targetAction:')) {

@@ -78,7 +78,8 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 ### VIS-08
 - **KADA** `Da li uloga bira metu?` (`targetType`) = „Da" (`chooses`)
 - **ONDA** PRIKAŽI blok ograničenja izbora i „Broj meta i način izbora"
-- **INAČE** SAKRIJ ga; obriši `targetCount`, `chooser`, `targetRestriction`, `repeatLimit`, `repeatCooldown`, `distance`
+- **INAČE** SAKRIJ ga; obriši `targetCount`, `chooser`, `targetRestriction`, `repeatLimit`, `repeatCooldown`, `distance`;
+  poništi sve izuzetke (`targetExceptions`)
 - **GDE** `js/targets.js` → `syncType`
 - **NAPOMENA** grupa „Ograničenje ponavljanja mete" je u HTML-u van ovog bloka, pa ostaje vidljiva i kad je „Ne" (vrednosti se ipak brišu)
 
@@ -89,14 +90,20 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 
 ### VIS-10
 - **KADA** `targetWho` = „Igrače na susednim mestima"
-- **ONDA** PRIKAŽI `Pravac biranja suseda` (`direction`) i `Udaljenost` (`distance`)
-- **INAČE** `direction` = „Levo", `distance` = prazno
+- **ONDA** PRIKAŽI `Pravac biranja suseda` (`direction`), `Udaljenost` (`distance`) i
+  `Koga na toj udaljenosti?` (`neighborRange`: „Bilo koga do te udaljenosti" / „Samo igrača tačno na toj udaljenosti")
+  i štiklu `Udaljenost se računa samo preko živih igrača` (`neighborAliveOnly`)
+- **INAČE** `direction` = „Levo", `distance` = prazno, `neighborRange` = „Bilo koga do te udaljenosti",
+  `neighborAliveOnly` = ne
+- **ZNAČENJE** 3 mesta levo + „Bilo koga" = bilo ko od ta 3 igrača; + „Samo igrača tačno" = samo treći levo.
+  `neighborAliveOnly`: mrtvi se preskaču, pa se gledaju najbliži živi susedi (Empath). Bez nje se broje sva mesta,
+  pa ako su oba suseda na udaljenosti 1 mrtva, a izuzetak „Mrtve" je štikliran, uloga nema koga da izabere
 - **GDE** `js/targets.js` → `syncWho`
 
 ### VIS-11
 - **KADA** `targetWho` = „Sebe"
 - **ONDA** SAKRIJ `Koliko meta uloga mora da odabere?` (`targetCount`) i `Ko bira metu?` (`chooser`)
-- **GDE** `js/targets.js` → `syncWho`
+- **GDE** `js/targets.js` → `syncWho` (`targetCount`), `syncChooser` (`chooser`)
 
 ### VIS-12
 - **KADA** `Vrsta informacije` (`infoType`) = „Broj parova team/Character Type"
@@ -123,16 +130,44 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **GDE** `js/triggers.js` → `syncEvent`
 
 ### VIS-16
-- **KADA** `targetWho` ∈ {„Sve", „Žive", „Mrtve", „Samo određeni team", „Samo određeni Character Type"}
-  I `chooser` NIJE „Meta je osoba iz akcije #n" (`targetAction:n`)
-- **ONDA** PRIKAŽI `Izuzeci — koga ne može da odabere` (`targetExceptions`): „Sebe" (`self`) i „Meta iz akcije #n" (OPT-05)
+- **KADA** `chooser` NIJE „Meta je osoba iz akcije #n" (`targetAction:n`)
+- **ONDA** PRIKAŽI `Izuzeci — koga ne može da odabere (sem …)` (`targetExceptions`), štikle:
+  „Sebe" (`self`), „Žive" (`alive`), „Mrtve" (`dead`), „Igrače na susednim mestima" (`neighbors`),
+  „Određeni team" (`team`), „Određeni Character Type" (`characterType`) i „Meta iz akcije #n" (OPT-05);
+  koje su dozvoljene određuju VAL-07 i VAL-08
 - **INAČE** SAKRIJ i poništi sve izuzetke
-- **INAČE** (uz „Sebe" i „Igrače na susednim mestima") izuzeci se ne prikazuju
-- **ZNAČENJE** „Meta iz akcije #n" je meta te akcije u istom korišćenju (npr. iste noći).
+- **ZNAČENJE** izuzeci se sabiraju sa tipom biranja: meta je iz grupe `targetWho` I nije ni u jednom izuzetku
+  (npr. Empath: „Igrače na susednim mestima" sem „Mrtve"). „Sem svih" ne postoji jer nema smisla.
+  „Meta iz akcije #n" je meta te akcije u istom korišćenju (npr. iste noći).
   `repeatLimit` / `repeatCooldown` važe samo između faza (iz noći u noć); u istoj fazi uloga
   može da izabere istog igrača koliko god puta, osim ako to ne zabranjuje izuzetak
-- **GDE** `js/targets.js` → `syncExceptions` (poziva se iz `syncWho` i pri promeni `chooser`)
+- **GDE** `js/targets.js` → `syncExceptions` (poziva se iz `syncWho`, pri promeni `chooser` i pri promeni štikle)
 - **NAPOMENA** opcija „Sve osim sebe" je uklonjena iz `targetWho`; zamenjuje je izuzetak „Sebe"
+
+### VIS-17
+- **KADA** izuzetak „Određeni team" (`team`) je štikliran
+- **ONDA** PRIKAŽI `Team koji ne može da odabere` (`exceptTeam`: Good / Evil)
+- **KADA** izuzetak „Određeni Character Type" (`characterType`) je štikliran
+- **ONDA** PRIKAŽI `Character Type koji ne može da odabere` (`exceptCharacterType`: Townsfolk / Outsider / Minion / Demon)
+- **KADA** izuzetak „Igrače na susednim mestima" (`neighbors`) je štikliran
+- **ONDA** PRIKAŽI `Izuzeti susedi — pravac` (`exceptNeighborDirection`), `— udaljenost` (`exceptNeighborDistance`)
+  i `— koga na toj udaljenosti?` (`exceptNeighborRange`), sa istim opcijama i značenjem kao VIS-10
+- **INAČE** polje se vraća na podrazumevanu vrednost (prazno, „Levo", „Bilo koga do te udaljenosti") i ne izvozi se
+- **GDE** `js/targets.js` → `syncExceptions` (`exceptionFields`)
+
+### VIS-18
+- **KADA** `targetWho` = „Igrače na susednim mestima" I izuzetak „Igrače na susednim mestima" (`neighbors`) je štikliran
+- **ONDA** SAKRIJ `Izuzeti susedi — pravac` (`exceptNeighborDirection`) i `— udaljenost samo preko živih`
+  (`exceptNeighborAliveOnly`); PRIKAŽI napomenu da se nasleđuju iz biranja suseda
+- **ZNAČENJE** „bira na 2 do 3 mesta od sebe" = susedi do 3 mesta sem suseda do 1 mesta, u istom pravcu
+  i sa istim računanjem udaljenosti; skrivena polja se ne izvoze (`EXP-01`)
+- **GDE** `js/targets.js` → `syncExceptions`
+
+### VIS-19
+- **KADA** `targetWho` = „Igrače na susednim mestima" I `targetCount` = broj igrača u dometu (VAL-02)
+- **ONDA** SAKRIJ `Ko bira metu?` (`chooser`): mete su određene, nema izbora (npr. Empath: oba smera, 1 mesto, 2 mete)
+- **INAČE** `chooser` se prikazuje (osim uz „Sebe", VIS-11)
+- **GDE** `js/targets.js` → `targetsForced`, `syncChooser` (poziva se iz `syncCountLimit`)
 
 ---
 
@@ -186,13 +221,18 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 
 ### VAL-02
 - **KADA** `targetWho` = „Igrače na susednim mestima"
-- **ONDA** OGRANIČI `targetCount` na najviše 2 (veća vrednost se smanjuje na 2, i pri kucanju)
-- **GDE** `js/targets.js` → `syncWho`, listener na `targetCount`
+- **ONDA** OGRANIČI `targetCount` na broj igrača u dometu: (2 za „Oba smera", inače 1) ×
+  (`distance` za „Bilo koga do te udaljenosti", inače 1); prazna udaljenost se računa kao 1.
+  Veća vrednost se smanjuje, i pri kucanju i pri promeni `direction` / `distance` / `neighborRange`.
+  Granica nikad nije veća od 15 (VAL-11)
+  Izuzeti susedi uz biranje suseda (VIS-18) se oduzimaju istom formulom (pravac je isti); granica je bar 1
+- **NAPOMENA** ostali izuzeci (VIS-16) ne smanjuju ovu granicu
+- **GDE** `js/targets.js` → `syncCountLimit`, `neighborCount`
 
 ### VAL-03
-- **KADA** `targetWho` = „Sebe"
-- **ONDA** POSTAVI `chooser` = „Igrač"
-- **GDE** `js/targets.js` → `syncWho`
+- **KADA** `targetWho` = „Sebe" ILI mete su određene (VIS-19)
+- **ONDA** POSTAVI `chooser` = „Igrač" (skriven je, pa se ne izvozi)
+- **GDE** `js/targets.js` → `syncChooser`
 
 ### VAL-04
 - **KADA** akcija na koju pokazuje `chooser` (`targetAction:n`) se obriše, pomeri ili više ne bira metu
@@ -208,6 +248,45 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **KADA** akcija na koju pokazuje štiklirani izuzetak (`targetAction:n`) se obriše, pomeri ili više ne bira metu
 - **ONDA** izuzetak prati istu akciju i broj se ažurira; ako akcija ne postoji ili ne bira metu → izuzetak se uklanja
 - **GDE** `js/actions.js` → `updateExceptionOptions`
+
+### VAL-07
+- **KADA** se promeni `targetWho` ili `chooser`
+- **ONDA** štikle izuzetaka koje nemaju smisla uz `targetWho` se ONEMOGUĆE (vidljive, zasivljene) i poniste:
+
+| `targetWho` | dozvoljeni izuzeci |
+|---|---|
+| Sve | Sebe, Žive, Mrtve, Susedi, Team, Character Type, Meta iz akcije #n |
+| Sebe | samo Team i Character Type (npr. bira sebe samo dok je Good / dok nije Demon) |
+| Samo određeni team | sve osim Team |
+| Samo određeni Character Type | sve, i Team (Pit-Hag menja tim bez promene uloge) |
+| Žive / Mrtve | sve osim Žive i Mrtve |
+| Igrače na susednim mestima | sve osim Sebe (susedi nikad nisu sama uloga); Susedi samo po VAL-09 |
+
+- **ZNAČENJE** izuzetak iste vrste kao `targetWho` je suvišan ili daje praznu grupu
+- **GDE** `js/targets.js` → `allowedExceptions`, `syncExceptions`
+
+### VAL-08
+- **KADA** je štikliran izuzetak „Žive" (`alive`)
+- **ONDA** ONEMOGUĆI izuzetak „Mrtve" (`dead`), i obrnuto
+- **GDE** `js/targets.js` → `syncExceptions`
+
+### VAL-09
+- **KADA** `targetWho` = „Igrače na susednim mestima"
+- **ONDA** izuzetak „Igrače na susednim mestima" je dozvoljen samo ako je `neighborRange` = „Bilo koga do te udaljenosti"
+  I `distance` ≥ 2 (inače bi izuzeo sve ili ništa); `exceptNeighborDistance` je najviše `distance` − 1
+  (veća vrednost se smanjuje)
+- **INAČE** štikla je onemogućena i poništena
+- **GDE** `js/targets.js` → `syncExceptions`
+
+### VAL-10
+- **KADA** `targetWho` = „Igrače na susednim mestima" I `neighborAliveOnly` je štiklirano
+- **ONDA** ONEMOGUĆI izuzetke „Žive" i „Mrtve" (meta je uvek živa)
+- **GDE** `js/targets.js` → `syncExceptions`
+
+### VAL-11
+- **KADA** se unosi `Koliko meta uloga mora da odabere?` (`targetCount`)
+- **ONDA** OGRANIČI na ceo broj od 0 do 15 (decimalni se skraćuje, van opsega se svodi na granicu); prazno je dozvoljeno
+- **GDE** `index.html` (`min`/`max`); `js/targets.js` → `syncCountLimit`
 
 ---
 
@@ -225,7 +304,8 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 
 ### EXP-03
 - **KADA** postoji bar jedan štiklirani izuzetak I polje izuzetaka je vidljivo
-- **ONDA** izvozi se `targetExceptions` kao lista (`"self"`, `"targetAction:n"`), odmah posle `targetWho`
+- **ONDA** izvozi se `targetExceptions` kao lista (`"self"`, `"alive"`, `"dead"`, `"neighbors"`, `"team"`,
+  `"characterType"`, `"targetAction:n"`), odmah posle `targetWho`; vrednosti izuzetaka (VIS-17) su posebna polja
 - **INAČE** `targetExceptions` se NE izvozi
 - **GDE** `js/actions.js` → `read`
 
@@ -268,10 +348,14 @@ Nazivi polja su u formatu `Labela` (`data-key`).
   (pravila M-01, M-02 u `migrations/migrations.json`)
 
 ### IMP-08
-- **KADA** `targetExceptions` nije lista, ili sadrži nešto osim `"self"` i `"targetAction:n"`,
+- **KADA** `targetExceptions` nije lista, ili sadrži nešto osim vrednosti iz EXP-03,
   ili n NIJE redni broj akcije iznad, ili akcija #n NEMA `targetType` = `chooses`
 - **ONDA** ODBIJ uvoz
-- **GDE** `js/import.js` → `validate`; izuzetak koji forma ne prihvati (skriven, VIS-16) prekida uvoz u `apply`
+- **KADA** izuzetak forma ne prihvata (skriven VIS-16, onemogućen VAL-07 – VAL-10, npr. `alive` i `dead` zajedno),
+  ili postoji vrednost izuzetka (`exceptTeam`...) koju forma ne prikazuje (VIS-17, VIS-18),
+  ili `exceptNeighborDistance` prelazi granicu iz VAL-09
+- **ONDA** prekini uvoz sa greškom
+- **GDE** `js/import.js` → `validate`, `apply`
 
 ### IMP-09
 - **KADA** `targetWho` NIJE jedna od opcija forme (npr. stari zapis „Sve osim sebe")
@@ -280,9 +364,15 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 
 
 ### IMP-10
-- **KADA** `targetRestriction` ili `triggerTargetCharacterType` NIJE jedna od opcija koje forma nudi (OPT-06)
+- **KADA** `targetRestriction`, `triggerTargetCharacterType`, `neighborRange`, `exceptTeam`, `exceptCharacterType`,
+  `exceptNeighborDirection` ili `exceptNeighborRange` NIJE jedna od opcija koje forma nudi (OPT-06, VIS-10, VIS-17)
 - **ONDA** ODBIJ uvoz
 - **GDE** `js/import.js` → `apply` (`targetWho` se upisuje pre ostalih polja, da bi opcije postojale)
+### IMP-11
+- **KADA** akcija ima `chooser` ≠ „Igrač", a polje je skriveno (VIS-11 „Sebe" ili VIS-19 određene mete)
+- **ONDA** prekini uvoz sa greškom (npr. stari Empath sa `"chooser": "Narator"`; fajl se ispravlja ručno)
+- **GDE** `js/import.js` → `apply`
+
 ---
 
 ## TRN — translator (napredni JSON ↔ jednostavna stranica)
@@ -363,7 +453,8 @@ Komponenta nije deo uloge: JSON uloge ostaje čist napredni format.
 ### CMP-04
 - **KADA** polje je promenljivo
 - **ONDA** parametar dobija ime = `data-key` polja (ako se ponavlja, + broj akcije u komponenti, npr. `targetCount2`);
-  padajući meni pamti svoje opcije (bez praznog izbora), broj prima ceo broj ≥ 0 ili prazno;
+  padajući meni pamti svoje opcije (bez praznog izbora), broj pamti opseg polja u trenutku čuvanja (`min`/`max`,
+  npr. `targetCount` 0–15) i prima ceo broj iz tog opsega ili prazno (bez opsega: ceo broj ≥ 0);
   trenutna vrednost polja je podrazumevana vrednost u simple modu i mora biti ispravna
 - **U SIMPLE MODU** kartica sa nazivom komponente; svaki parametar je padajući meni / polje za broj
   sa nazivom polja (`label`, npr. „Akcija 1 · Team / Character Type ograničenje")
@@ -393,6 +484,13 @@ Komponenta nije deo uloge: JSON uloge ostaje čist napredni format.
 - **KADA** više komponenti odgovara akcijama na istoj poziciji
 - **ONDA** pobeđuje ona sa više akcija; kod iste dužine, ranije dodata u biblioteku
 - **GDE** `js/translator.js` → `toSimple`
+
+### CMP-09
+- **KADA** je `targetCount` promenljiv I `targetWho` = „Igrače na susednim mestima"
+- **ONDA** ako su mete određene (VIS-19) → ODBIJ čuvanje komponente; inače `max` = broj igrača u dometu − 1
+- **ZNAČENJE** promenljivo polje ne sme da promeni vidljivost drugog polja (CMP-03): za veći ili manji broj
+  „Ko bira metu?" bi se pojavilo ili nestalo, i komponenta se više ne bi prepoznala
+- **GDE** `js/components.js` → `collectParams`, `build`
 
 ---
 

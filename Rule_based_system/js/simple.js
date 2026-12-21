@@ -76,7 +76,8 @@
     } else {
       input = document.createElement('input');
       input.type = 'number';
-      input.min = '0';
+      input.min = String(param.min ?? 0);
+      if (param.max !== undefined) input.max = String(param.max);
       input.step = '1';
       input.className = 'ability-number';
     }

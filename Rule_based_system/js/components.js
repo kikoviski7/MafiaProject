@@ -65,6 +65,19 @@ window.RoleBuilder.Components = (() => {
         };
         if (param.input === 'select') {
           param.options = [...element.options].map(option => option.value).filter(value => value !== '');
+        } else {
+          // CMP-04: opseg broja je opseg polja u formi u trenutku čuvanja (npr. targetCount 0–15).
+          if (element.min !== '') param.min = Number(element.min);
+          if (element.max !== '') param.max = Number(element.max);
+          // CMP-09: broj meta uz susede ne sme da promeni vidljivost "Ko bira metu?" (VIS-19).
+          if (param.field === 'targetCount' && RB.Targets.isNeighbors(card)) {
+            if (RB.Targets.targetsForced(card)) {
+              param.error = `${param.label}: ne može biti promenljivo kad uloga bira sve igrače u dometu ` +
+                '(„Ko bira metu?" bi se pojavilo za manji broj).';
+            } else {
+              param.max = RB.Targets.neighborCount(card) - 1;
+            }
+          }
         }
         params.push({ param, element });
       });
@@ -105,6 +118,7 @@ window.RoleBuilder.Components = (() => {
     if (untyped >= 0) throw new Error(`Akcija ${untyped + 1} nema izabran tip; izaberi ga ili ukloni akciju.`);
 
     const params = collectParams().map(({ param, element }) => {
+      if (param.error) throw new Error(param.error);
       if (!(param.field in actions[param.action - 1])) {
         throw new Error(`${param.label}: polje se ne izvozi, pa ne može biti promenljivo.`);
       }

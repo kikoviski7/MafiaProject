@@ -83,12 +83,18 @@ window.RoleBuilder.Actions = {
     const hiddenGroups = [
       ['.informationSection', ['infoType', 'infoScope', 'corrupted', 'corruptionMethod', 'falseInfo']],
       ['.infoScopeField', ['infoScope']],
-      ['.targetSelectionFields', ['targetCount', 'chooser', 'targetWho', 'targetRestriction', 'direction', 'distance', 'repeatLimit', 'repeatCooldown']],
+      ['.targetSelectionFields', ['targetCount', 'chooser', 'targetWho', 'targetRestriction', 'direction', 'distance', 'neighborRange', 'neighborAliveOnly',
+        'exceptTeam', 'exceptCharacterType', 'exceptNeighborDirection', 'exceptNeighborDistance', 'exceptNeighborRange',
+        'exceptNeighborAliveOnly',
+        'repeatLimit', 'repeatCooldown']],
       ['.triggerTargetFields', ['triggerTargetTeam', 'triggerTargetCharacterType']],
       ['.triggerActionFields', ['triggerActionMatch', 'triggerActionType']],
       ['.effectDurationField', ['effectDuration']], ['.changeTeamField', ['changeTeam']],
       ['.usesCountField', ['usesCount']], ['.phaseNField', ['phaseN']],
-      ['.neighborFields', ['direction', 'distance']], ['.targetRestrictionField', ['targetRestriction']],
+      ['.neighborFields', ['direction', 'distance', 'neighborRange', 'neighborAliveOnly']], ['.targetRestrictionField', ['targetRestriction']],
+      ['.exceptTeamField', ['exceptTeam']], ['.exceptCharacterTypeField', ['exceptCharacterType']],
+      ['.exceptNeighborFields', ['exceptNeighborDirection', 'exceptNeighborDistance', 'exceptNeighborRange', 'exceptNeighborAliveOnly']],
+      ['.exceptNeighborDirectionField', ['exceptNeighborDirection']], ['.exceptNeighborAliveOnlyField', ['exceptNeighborAliveOnly']],
       ['.targetCountField', ['targetCount']], ['.chooserField', ['chooser']],
       ['.corruptionFields', ['corruptionMethod', 'falseInfo']]
     ];
