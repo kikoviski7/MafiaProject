@@ -22,7 +22,5 @@
       "infoType": "Uloga mete",
       "corrupted": false
     }
-  ],
-  "buffs": "Svake noći osim prve saznaje ulogu igrača koji je pogubljen tog dana. Narator uvek bira baš pogubljenog igrača, ne bilo kog mrtvog.",
-  "debuffs": "Ako tog dana nije bilo pogubljenja, ne dobija informaciju. Smrt noću se ne računa."
+  ]
 }

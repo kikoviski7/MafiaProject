@@ -24,7 +24,5 @@
       "repeatLimit": "",
       "repeatCooldown": ""
     }
-  ],
-  "buffs": "Svake noći osim prve bira igrača (ne sebe). Taj igrač je te noći zaštićen od Demonovog napada.",
-  "debuffs": "Ne može izabrati sebe. Imunost važi samo protiv Demona."
+  ]
 }

@@ -10,9 +10,9 @@
   const container = el('abilitiesContainer');
   const roleTeam = el('roleTeam');
   const roleCharacterType = el('roleCharacterType');
-  const textFields = { name: 'roleName', winCondition: 'winCondition', buffs: 'buffs', debuffs: 'debuffs' };
+  const textFields = { name: 'roleName', winCondition: 'winCondition' };
 
-  const emptyState = () => ({ name: '', team: '', characterType: '', winCondition: '', buffs: '', debuffs: '', abilities: [] });
+  const emptyState = () => ({ name: '', team: '', characterType: '', winCondition: '', abilities: [] });
   let state = emptyState();
 
   // OPT-01 (ista pravila kao u js/main.js).

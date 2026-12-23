@@ -26,7 +26,5 @@
       "targetCount": "1",
       "chooser": "Narator"
     }
-  ],
-  "buffs": "Ako su ostala samo tri živa igrača i tokom dana nije bilo pogubljenja, dobri tim pobeđuje. Ako Demon napadne Mayora, narator može odlučiti da umesto njega umre drugi igrač.",
-  "debuffs": "Zamenska smrt nije obavezna. Mayor ne bira igrača koji će umreti umesto njega."
+  ]
 }

@@ -23,7 +23,5 @@
       "corruptionMethod": "Unapred definisana informacija",
       "falseInfo": "Red Herring: jedan dobar igrač, određen na početku igre, uvek se vidi kao Demon"
     }
-  ],
-  "buffs": "Svake noći bira dva igrača i saznaje samo DA/NE: da li je bar jedan od njih Demon.",
-  "debuffs": "Red Herring daje lažno DA, i to se ne menja do kraja igre."
+  ]
 }

@@ -20,7 +20,5 @@
       "repeatLimit": "",
       "repeatCooldown": ""
     }
-  ],
-  "buffs": "Trajno imun na Demonov napad.",
-  "debuffs": "Imunost ne važi za pogubljenje i druge izvore smrti."
+  ]
 }

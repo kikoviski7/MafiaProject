@@ -24,7 +24,5 @@
       "infoType": "Uloga mete",
       "corrupted": false
     }
-  ],
-  "buffs": "Prve noći narator bira dva igrača, od kojih je bar jedan Townsfolk, i pokazuje tu Townsfolk ulogu. Saznaje se uloga samo jedne mete, a ne kaže se koje.",
-  "debuffs": ""
+  ]
 }

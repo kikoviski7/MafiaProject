@@ -19,7 +19,5 @@
       "infoType": "Uloga mete",
       "corrupted": false
     }
-  ],
-  "buffs": "Ako Ravenkeeper umre tokom noći, narator ga budi. Bira jednog igrača (živog ili mrtvog) i saznaje njegovu ulogu.",
-  "debuffs": "Trigger važi samo kada umre sam Ravenkeeper, i to noću. Smrt tokom dana (pogubljenje) ne aktivira sposobnost."
+  ]
 }

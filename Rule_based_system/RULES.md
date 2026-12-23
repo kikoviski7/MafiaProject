@@ -169,6 +169,39 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **INAČE** `chooser` se prikazuje (osim uz „Sebe", VIS-11)
 - **GDE** `js/targets.js` → `targetsForced`, `syncChooser` (poziva se iz `syncCountLimit`)
 
+### VIS-20
+- **KADA** `trigger` je štiklirano I `Trigger event` (`triggerEvent`) ∈ {„Neko poseti metu aktivne akcije",
+  „Neko napadne određenu metu", „Meta umre", „Target je određeni team ili Character Type", „Meta ima akciju određenog tipa"}
+- **ONDA** PRIKAŽI `Na čiju metu se odnosi trigger?` (`triggerSubject`): „Meta ove akcije" (`self`) i
+  „Meta iz akcije #n" (`targetAction:n`, OPT-07)
+- **INAČE** `triggerSubject` = `self`
+- **ZNAČENJE** opšta opcija za sve trigger evente o meti; npr. Snake Charmer akcija 5:
+  „Meta iz akcije #1" + „Target je određeni team…" (Demon) = meta akcije #1 je Demon
+- **GDE** `js/triggers.js` → `subjectEvents`, `syncEvent`
+
+### VIS-21
+- **KADA** `Tip akcije` (`type`) = „Menjanje uloge"
+- **ONDA** PRIKAŽI `U koju ulogu se menja meta?` (`changeRole`): „Uloga vlasnika akcije" (`owner`),
+  „Određena uloga" (`named`), „Narator određuje" (`narrator`), „Uloga mete iz akcije #n" (`targetRole:n`, OPT-08)
+- **INAČE** `changeRole` = prazno
+- **ZNAČENJE** meta akcije dobija novu ulogu; zamena uloga su dve akcije
+  (Snake Charmer: Demon → `owner`; sebe → `targetRole:1`). Tim se menja posebnom akcijom „Menjanje tima"
+- **GDE** `js/actions.js` → `syncSpecificFields`
+
+### VIS-22
+- **KADA** `changeRole` = „Određena uloga" (`named`)
+- **ONDA** PRIKAŽI `Ime nove uloge` (`changeRoleName`)
+- **GDE** `js/actions.js` → `syncRoleName`
+
+### VIS-23
+- **KADA** akcija ima istu grupu polja kao neka akcija iznad: obe su trigger I imaju isti `triggerEvent`
+- **ONDA** PRIKAŽI ispod svakog polja te grupe koje je prikazano u obe akcije štiklu „Povezano sa akcijom #k"
+  (`triggerEvent`, `triggerSubject`, `triggerTargetTeam`, `triggerTargetCharacterType`, `triggerActionMatch`,
+  `triggerActionType`); k je najbliža takva akcija iznad (izvor)
+- **INAČE** štikla se ne vidi; veza se raskida (štikla se poništava) tek kad izvor nestane
+  (obrisan, nije više trigger, drugi event a `triggerEvent` nije povezan)
+- **GDE** `js/links.js` → `groups`, `source`, `sync`
+
 ---
 
 ## OPT — ponuđene opcije
@@ -209,6 +242,18 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **INAČE** izabrana vrednost ostaje samo ako je i dalje ponuđena
 - **ZNAČENJE** nema slobodnog teksta; isto važi za `triggerTargetCharacterType` (fiksne opcije u HTML-u)
 - **GDE** `js/targets.js` → `syncRestrictionOptions` (poziva se iz `syncWho`)
+
+### OPT-07
+- **KADA** postoji prethodna akcija #n sa `targetType` = „Da"
+- **ONDA** DODAJ u `Na čiju metu se odnosi trigger?` (`triggerSubject`) opciju „Meta iz akcije #n" (`targetAction:n`)
+- **OSVEŽAVA SE** isto kao OPT-02
+- **GDE** `js/actions.js` → `updateTargetRefOptions`
+
+### OPT-08
+- **KADA** postoji prethodna akcija #n sa `targetType` = „Da"
+- **ONDA** DODAJ u `U koju ulogu se menja meta?` (`changeRole`) opciju „Uloga mete iz akcije #n" (`targetRole:n`)
+- **OSVEŽAVA SE** isto kao OPT-02
+- **GDE** `js/actions.js` → `updateTargetRefOptions`
 
 ---
 
@@ -288,6 +333,25 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **ONDA** OGRANIČI na ceo broj od 0 do 15 (decimalni se skraćuje, van opsega se svodi na granicu); prazno je dozvoljeno
 - **GDE** `index.html` (`min`/`max`); `js/targets.js` → `syncCountLimit`
 
+### VAL-12
+- **KADA** je štiklirano „Povezano sa akcijom #k" (VIS-23) na nekom polju
+- **ONDA** polje je ONEMOGUĆENO (zasivljeno) i uvek ima vrednost istog polja u akciji #k; svaka promena
+  u akciji #k se odmah prenosi (lanac: #4 povezana sa #3, #3 sa #2 → promena u #2 menja sve)
+- **ZNAČENJE** sva povezana polja jedne akcije imaju isti izvor. Ako je povezan i `triggerEvent`,
+  izvor se pamti: promena eventa gore se prepiše dole i veze ostaju (polja koja se privremeno sakriju
+  zadržavaju štiklu)
+- **GDE** `js/links.js` → `sync` (poziva se na svaku promenu u akcijama, `js/main.js`, i iz `updateReferences`)
+
+### VAL-13
+- **KADA** akcija na koju pokazuje `triggerSubject` (`targetAction:n`) se obriše, pomeri ili više ne bira metu
+- **ONDA** referenca prati istu akciju i broj se ažurira; inače `triggerSubject` = „Meta ove akcije"
+- **GDE** `js/actions.js` → `updateTargetRefOptions`
+
+### VAL-14
+- **KADA** akcija na koju pokazuje `changeRole` (`targetRole:n`) se obriše, pomeri ili više ne bira metu
+- **ONDA** referenca prati istu akciju i broj se ažurira; inače `changeRole` = prazno
+- **GDE** `js/actions.js` → `updateTargetRefOptions`
+
 ---
 
 ## EXP — izvoz
@@ -308,6 +372,17 @@ Nazivi polja su u formatu `Labela` (`data-key`).
   `"characterType"`, `"targetAction:n"`), odmah posle `targetWho`; vrednosti izuzetaka (VIS-17) su posebna polja
 - **INAČE** `targetExceptions` se NE izvozi
 - **GDE** `js/actions.js` → `read`
+
+### EXP-04
+- **KADA** `triggerSubject` = „Meta ove akcije" (`self`)
+- **ONDA** `triggerSubject` se NE izvozi (podrazumevano; stari fajlovi ostaju isti)
+- **GDE** `js/actions.js` → `read`
+
+### EXP-05
+- **KADA** akcija ima bar jedno povezano polje (VAL-12) čija je štikla vidljiva
+- **ONDA** izvozi se `linkedFields`: `{ "polje": n }`, n = redni broj izvorne akcije
+  (npr. `{"triggerTargetCharacterType": 2}`); povezana polja se izvoze i sa svojom vrednošću
+- **GDE** `js/links.js` → `read`; `js/actions.js` → `read`
 
 ---
 
@@ -373,6 +448,18 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **ONDA** prekini uvoz sa greškom (npr. stari Empath sa `"chooser": "Narator"`; fajl se ispravlja ručno)
 - **GDE** `js/import.js` → `apply`
 
+### IMP-12
+- **KADA** `triggerSubject` = `targetAction:n` ILI `changeRole` = `targetRole:n`, a n NIJE akcija iznad koja bira metu;
+  ILI vrednost nije ponuđena; ILI polje nije prikazano (VIS-20, VIS-21, VIS-22)
+- **ONDA** ODBIJ uvoz
+- **GDE** `js/import.js` → `validate`, `apply`
+
+### IMP-13
+- **KADA** `linkedFields` nije objekat, polje nije iz VIS-23 grupe, n nije akcija iznad, forma tu vezu ne bi ponudila,
+  vrednosti dva polja se razlikuju, ili su polja iste grupe povezana sa različitim akcijama
+- **ONDA** ODBIJ uvoz
+- **GDE** `js/import.js` → `validate`, `apply`; `js/links.js` → `link`
+
 ---
 
 ## TRN — translator (napredni JSON ↔ jednostavna stranica)
@@ -418,6 +505,12 @@ i vrednosti parametara upišu u njihova polja (`expand`); prepoznavanje se izvod
 - **ONDA** `simultaneous` se NE izvozi (isto kao u naprednoj formi)
 - **GDE** `js/simple.js` → `collect`
 
+### TRN-07
+- **KADA** se reference prenumerišu (TRN-03) ili se traže zavisne akcije (TRN-05)
+- **ONDA** računaju se i `triggerSubject` (`targetAction:n`), `changeRole` (`targetRole:n`) i brojevi u `linkedFields`;
+  `linkedFields` se u poređenju (TRN-01) poredi po sadržaju
+- **GDE** `js/translator.js` → `references`, `remap`, `normalize`
+
 ---
 
 ## CMP — komponente
@@ -429,7 +522,7 @@ Komponenta nije deo uloge: JSON uloge ostaje čist napredni format.
 ### CMP-01
 - **KADA** se otvori bilo koja stranica
 - **ONDA** učitava se cela biblioteka iz `localStorage` (`roleBuilder.components`); izbor sposobnosti
-  na jednostavnoj stranici nudi sve komponente, a napredna stranica ih prikazuje u „06 · Biblioteka komponenti"
+  na jednostavnoj stranici nudi sve komponente, a napredna stranica ih prikazuje u „05 · Biblioteka komponenti"
 - **INAČE** prazna biblioteka → izbor sposobnosti je onemogućen
 - **GDE** `js/library.js`; `js/simple.js` → `fillPicker`; `js/components.js` → `renderLibrary`
 
@@ -437,14 +530,15 @@ Komponenta nije deo uloge: JSON uloge ostaje čist napredni format.
 - **KADA** korisnik klikne „Napravi komponentu"
 - **ONDA** PRIKAŽI na svakom dozvoljenom polju (CMP-03) štiklu „promenljivo u simple modu"
   i panel „Nova komponenta" (naziv, spisak parametara)
-- **ČUVANJE** komponenta su SVE akcije iz forme, redom; svaka mora imati izabran `type`.
-  Reference ostaju iste jer i komponenta broji akcije od 1
+- **ČUVANJE** komponenta su SVE akcije iz forme, redom; akcija ne mora imati izabran `type`
+  (npr. akcija koja samo bira metu za trigger akcije ispod). Reference ostaju iste jer i komponenta broji akcije od 1
 - **INAČE** (Otkaži / Očisti formu) sve štikle se poništavaju; štikle se nikad ne izvoze
 - **GDE** `js/components.js` → `decorate`, `setMode`, `build`
 
 ### CMP-03
 - **KADA** polje JESTE padajući meni ili broj I NIJE jedno od: `type`, `trigger`, `triggerEvent`, `phaseRule`,
-  `uses`, `targetType`, `targetWho`, `chooser`, `infoType`, `corrupted`, `falseInfo`, `effectDuration`, `infoScope`
+  `uses`, `targetType`, `targetWho`, `chooser`, `infoType`, `corrupted`, `falseInfo`, `effectDuration`, `infoScope`,
+  `triggerSubject`, `changeRole`, `changeRoleName`
 - **ONDA** polje može biti promenljivo (parametar)
 - **ZNAČENJE** zabranjena su polja koja menjaju vidljivost drugih polja (struktura se u simple modu ne menja),
   reference između akcija, i slobodan tekst; jedno polje = jedan nezavisan parametar
@@ -491,6 +585,17 @@ Komponenta nije deo uloge: JSON uloge ostaje čist napredni format.
 - **ZNAČENJE** promenljivo polje ne sme da promeni vidljivost drugog polja (CMP-03): za veći ili manji broj
   „Ko bira metu?" bi se pojavilo ili nestalo, i komponenta se više ne bi prepoznala
 - **GDE** `js/components.js` → `collectParams`, `build`
+
+### CMP-10
+- **KADA** polje je povezano sa akcijom iznad (VAL-12) I izvorno polje je promenljivo (lanac: izvor izvora…)
+- **ONDA** štikla „promenljivo u simple modu" povezanog polja je štiklirana i zaključana
+  („nasleđeno od akcije #k"); polje NIJE poseban parametar i ne prikazuje se u simple modu —
+  panel „Nova komponenta" ga navodi ispod parametra (↳); kad se veza raskine, štikla se poništava
+- **U SIMPLE MODU** promena parametra se pri razvijanju komponente lančano prepisuje u sva povezana polja
+  (`linkedFields`); prepoznavanje (TRN-01) radi isto jer povezana polja uvek imaju vrednost izvora
+- **ODBIJ** komponentu (čuvanje / uvoz biblioteke) čiji je parametar na povezanom polju
+- **GDE** `js/links.js` → `syncVariable`; `js/components.js` → `collectParams`, `refresh`;
+  `js/translator.js` → `expand`, `propagateLinks`; `js/library.js` → `validate`
 
 ---
 

@@ -20,7 +20,5 @@
       "chooser": "Igrač",
       "effectDuration": "Do kraja noći"
     }
-  ],
-  "buffs": "Izabrani igrač je zaštićen od Demonovog napada tokom te noći.",
-  "debuffs": "Monk ne može da izabere sebe."
+  ]
 }

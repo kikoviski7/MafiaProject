@@ -30,6 +30,8 @@ window.RoleBuilder = window.RoleBuilder || {};
   document.getElementById('downloadJson').addEventListener('click', () => RB.Export.download());
   RB.form.addEventListener('input', () => RB.Summary.update());
   RB.form.addEventListener('change', () => RB.Summary.update());
+  // VAL-12: promena polja u nekoj akciji se prenosi na povezana polja ispod.
+  RB.container.addEventListener('change', () => RB.Links.sync());
   RB.form.addEventListener('reset', () => {
     setTimeout(() => {
       RB.container.innerHTML = '';

@@ -166,40 +166,12 @@
             </section>
 
 
-            <!-- 04 BUFFS I DEBUFFS -->
+            <!-- 04 PREGLED ULOGE -->
 
             <section class="panel">
                 <div class="panel-head">
                     <div>
-                        <h2>04 · Buffs & Debuffs</h2>
-                        <p>Pasivne imunosti i efekti koji se primenjuju bez posete.</p>
-                    </div>
-                </div>
-
-                <div class="grid two">
-
-                    <div class="field">
-                        <label for="buffs">Buffs — imunosti / zaštite</label>
-                        <textarea class="large" id="buffs" name="buffs"
-                            placeholder="npr. Ne može biti ubijen; ne može biti sprečen..."></textarea>
-                    </div>
-
-                    <div class="field">
-                        <label for="debuffs">Debuffs — pasivni negativni efekti</label>
-                        <textarea class="large" id="debuffs" name="debuffs"
-                            placeholder="npr. Svake druge noći gubi mogućnost glasanja..."></textarea>
-                    </div>
-
-                </div>
-            </section>
-
-
-            <!-- 05 PREGLED ULOGE -->
-
-            <section class="panel">
-                <div class="panel-head">
-                    <div>
-                        <h2>05 · Pregled uloge</h2>
+                        <h2>04 · Pregled uloge</h2>
                         <p>Automatski pregled trenutno unetih podataka.</p>
                     </div>
                     <span class="badge" id="summaryActionCount">0 akcija</span>
@@ -211,12 +183,12 @@
             </section>
 
 
-            <!-- 06 BIBLIOTEKA KOMPONENTI -->
+            <!-- 05 BIBLIOTEKA KOMPONENTI -->
 
             <section class="panel">
                 <div class="panel-head">
                     <div>
-                        <h2>06 · Biblioteka komponenti</h2>
+                        <h2>05 · Biblioteka komponenti</h2>
                         <p>
                             Komponente su sačuvane u ovom pregledaču i dostupne su pri svakom otvaranju
                             (obe verzije). Izvezi biblioteku da je sačuvaš kao fajl ili preneseš drugde.
@@ -291,6 +263,7 @@
                             <option>Prerušavanje</option>
                             <option>Menjanje tima</option>
                             <option>Menjanje Character Type-a</option>
+                            <option>Menjanje uloge</option>
                             <option>Obeležavanje</option>
                             <option>Menjanje akcije</option>
                             <option>Otkrivanje uloge</option>
@@ -330,6 +303,15 @@
                             <option>Meta ima akciju određenog tipa</option>
                             <option>Drugo</option>
                         </select>
+                    </div>
+
+                    <!-- VIS-20 / OPT-07: na čiju metu se odnosi trigger event. -->
+                    <div class="field triggerSubjectField" hidden>
+                        <label>Na čiju metu se odnosi trigger?</label>
+                        <select data-key="triggerSubject">
+                            <option value="self">Meta ove akcije</option>
+                        </select>
+                        <span class="hint">Npr. „Meta iz akcije #1" + „Target je određeni team…" = meta akcije #1 je tog tima.</span>
                     </div>
 
                     <div class="field triggerTargetFields" hidden>
@@ -431,6 +413,26 @@
                             <option>Good</option>
                             <option>Evil</option>
                         </select>
+                    </div>
+
+                    <!-- VIS-21 / OPT-08: meta akcije "Menjanje uloge" dobija novu ulogu. -->
+                    <div class="field changeRoleField" hidden>
+                        <label>U koju ulogu se menja meta?</label>
+                        <select data-key="changeRole">
+                            <option value="">Izaberi ulogu</option>
+                            <option value="owner">Uloga vlasnika akcije</option>
+                            <option value="named">Određena uloga</option>
+                            <option value="narrator">Narator određuje</option>
+                        </select>
+                        <span class="hint">
+                            „Uloga mete iz akcije #n" = uloga koju je meta te akcije imala kad je izabrana.
+                            Zamena uloga = dve akcije (npr. Snake Charmer).
+                        </span>
+                    </div>
+
+                    <div class="field changeRoleNameField" hidden>
+                        <label>Ime nove uloge</label>
+                        <input data-key="changeRoleName" placeholder="npr. Imp">
                     </div>
 
                 </div>
@@ -786,6 +788,7 @@
     <script src="js/components.js" defer></script>
     <script src="js/targets.js" defer></script>
     <script src="js/triggers.js" defer></script>
+    <script src="js/links.js" defer></script>
     <script src="js/actions.js" defer></script>
     <script src="js/summary.js" defer></script>
     <script src="js/import.js" defer></script>

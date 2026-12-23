@@ -30,7 +30,5 @@
       "repeatLimit": "",
       "repeatCooldown": ""
     }
-  ],
-  "buffs": "Akcija #1 (trigger: kraj dana): ako su živa tačno tri igrača, Mayor je živ i tog dana nije bilo pogubljenja, dobri tim pobeđuje. Akcija #2 (trigger: Demon napadne Mayora noću): narator može da preusmeri napad na drugog igrača, koji umire umesto Mayora.",
-  "debuffs": "Preusmeravanje nije obavezno, odlučuje narator. Mayor ne bira ko umire umesto njega."
+  ]
 }

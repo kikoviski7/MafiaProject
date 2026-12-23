@@ -37,7 +37,5 @@
       "repeatLimit": "",
       "repeatCooldown": ""
     }
-  ],
-  "buffs": "Akcija #1: svake noći Butler bira gospodara (ne sebe). Akcija #2 (trigger Drugo = gospodar iz akcije #1 ne glasa za trenutnu nominaciju): Butler ne sme da glasa za tu nominaciju.",
-  "debuffs": "Butler može da glasa samo ako i njegov gospodar glasa. Ne može izabrati sebe. Mora izabrati gospodara svake noći."
+  ]
 }

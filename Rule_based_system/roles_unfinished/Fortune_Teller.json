@@ -19,7 +19,5 @@
       "infoScope": "Category",
       "corrupted": false
     }
-  ],
-  "buffs": "Saznaje da li je bar jedan od dva izabrana igrača Demon. Jedan igrač je Red Herring i uvek daje pozitivan odgovor kada je izabran, bez obzira na svoju stvarnu ulogu.",
-  "debuffs": ""
+  ]
 }

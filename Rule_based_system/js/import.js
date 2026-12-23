@@ -32,9 +32,6 @@ window.RoleBuilder.Import = {
     RB.roleCharacterType.value = data.characterType ?? '';
     document.getElementById('winCondition').value = data.winCondition ?? '';
 
-    document.getElementById('buffs').value = data.buffs ?? '';
-    document.getElementById('debuffs').value = data.debuffs ?? '';
-
     // Istovremeno korišćenje akcija.
     const simultaneous = RB.form.querySelectorAll('[name="simultaneous"]');
 
@@ -66,6 +63,8 @@ window.RoleBuilder.Import = {
       Object.entries(actionData).forEach(([key, value]) => {
         if (key === 'chooser') return;
         if (key === 'triggerEvent' && String(value).startsWith('actionFinished:')) return;
+        // Reference na akcije iznad se upisuju posle updateReferences (IMP-12).
+        if (key === 'triggerSubject' || key === 'changeRole') return;
 
         const element = card.querySelector(`[data-key="${key}"]`);
 
@@ -145,6 +144,34 @@ window.RoleBuilder.Import = {
       }
     });
 
+    // IMP-12: "Na čiju metu se odnosi trigger?" i "U koju ulogu se menja meta?".
+    // Opcije "... iz akcije #n" postoje tek posle updateReferences; vrednost koju forma
+    // ne nudi (ili polje koje nije prikazano) prekida uvoz.
+    cards.forEach((card, index) => {
+      [['triggerSubject', 'self'], ['changeRole', '']].forEach(([key, empty]) => {
+        const value = data.actions[index][key];
+        if (value === undefined || value === empty) return;
+        const element = card.querySelector(`[data-key="${key}"]`);
+        if (element.closest('[hidden]')) {
+          throw new Error(`Akcija ${index + 1}: polje ${key} ne postoji uz ova podešavanja.`);
+        }
+        element.value = value;
+        element.dispatchEvent(new Event('change'));
+        if (element.value !== String(value)) {
+          throw new Error(`Akcija ${index + 1}: „${value}" nije ponuđena vrednost za ${key}.`);
+        }
+      });
+      // changeRoleName je obrisan dok changeRole nije bio postavljen (VIS-22).
+      const roleName = data.actions[index].changeRoleName;
+      if (roleName !== undefined) {
+        const element = card.querySelector('[data-key="changeRoleName"]');
+        if (element.closest('[hidden]')) {
+          throw new Error(`Akcija ${index + 1}: changeRoleName postoji samo uz „Određena uloga".`);
+        }
+        element.value = roleName;
+      }
+    });
+
     // Izuzeci: opcije "Meta iz akcije #n" postoje tek posle updateReferences.
     // Štikla koju forma ne nudi (skrivena ili onemogućena, VIS-16 / VAL-07 / VAL-08) prekida uvoz.
     cards.forEach((card, index) => {
@@ -186,6 +213,14 @@ window.RoleBuilder.Import = {
     });
 
     RB.Actions.updateReferences();
+
+    // IMP-13: povezana polja se vezuju tek kad su sve vrednosti upisane.
+    cards.forEach((card, index) => {
+      Object.entries(data.actions[index].linkedFields || {}).forEach(([key, number]) => {
+        RB.Links.link(card, key, number);
+      });
+    });
+
     RB.Summary.update();
   },
 
@@ -288,6 +323,35 @@ window.RoleBuilder.Import = {
           }
           if (data.actions[number - 1].targetType !== 'chooses') {
             throw new Error(`Akcija ${index + 1} ima izuzetak za akciju koja ne bira metu.`);
+          }
+        });
+      }
+
+      // IMP-12: "Meta iz akcije #n" / "Uloga mete iz akcije #n" pokazuju na akciju iznad koja bira metu.
+      [['triggerSubject', 'targetAction:'], ['changeRole', 'targetRole:']].forEach(([key, prefix]) => {
+        const value = String(action[key] ?? '');
+        if (!value.startsWith(prefix)) return;
+        const number = Number(value.slice(prefix.length));
+        if (!Number.isInteger(number) || number < 1 || number > index) {
+          throw new Error(`Akcija ${index + 1} ima neispravnu referencu „${value}" u polju ${key}.`);
+        }
+        if (data.actions[number - 1].targetType !== 'chooses') {
+          throw new Error(`Akcija ${index + 1}: ${key} pokazuje na akciju koja ne bira metu.`);
+        }
+      });
+
+      // IMP-13: linkedFields je { polje: redni broj akcije iznad }.
+      if (action.linkedFields !== undefined) {
+        const linked = action.linkedFields;
+        if (!linked || typeof linked !== 'object' || Array.isArray(linked)) {
+          throw new Error(`Akcija ${index + 1}: linkedFields mora biti objekat.`);
+        }
+        Object.entries(linked).forEach(([key, number]) => {
+          if (!window.RoleBuilder.Links.fields.includes(key)) {
+            throw new Error(`Akcija ${index + 1}: polje ${key} ne može biti povezano.`);
+          }
+          if (!Number.isInteger(number) || number < 1 || number > index) {
+            throw new Error(`Akcija ${index + 1}: polje ${key} mora biti povezano sa akcijom iznad.`);
           }
         });
       }

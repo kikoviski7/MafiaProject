@@ -17,7 +17,5 @@
       "infoType": "Uloga mete",
       "corrupted": false
     }
-  ],
-  "buffs": "Ako Ravenkeeper umre tokom noći, može da izabere jednog igrača i sazna njegovu trenutnu ulogu.",
-  "debuffs": "Sposobnost se ne aktivira ako Ravenkeeper umre tokom dana."
+  ]
 }

@@ -24,7 +24,8 @@ window.RoleBuilder.Library = (() => {
   // pokazuju na druge akcije, ili su slobodan tekst.
   const forbiddenFields = [
     'type', 'trigger', 'triggerEvent', 'phaseRule', 'uses', 'targetType', 'targetWho',
-    'chooser', 'infoType', 'corrupted', 'falseInfo', 'effectDuration', 'infoScope'
+    'chooser', 'infoType', 'corrupted', 'falseInfo', 'effectDuration', 'infoScope',
+    'triggerSubject', 'changeRole', 'changeRoleName'
   ];
 
   function read() {
@@ -75,6 +76,10 @@ window.RoleBuilder.Library = (() => {
       const action = component.actions[param.action - 1];
       if (!action || !(param.field in action)) {
         throw new Error(`${where}: parametar „${param.name}" pokazuje na polje koje ne postoji.`);
+      }
+      // CMP-10: povezano polje prati izvor, pa ne može biti poseban parametar.
+      if (action.linkedFields && param.field in action.linkedFields) {
+        throw new Error(`${where}: polje ${param.field} u akciji ${param.action} je povezano, pa ne može biti parametar.`);
       }
       if (param.input === 'select') {
         if (!Array.isArray(param.options) || !param.options.length) {

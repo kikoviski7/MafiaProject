@@ -9,9 +9,7 @@ window.RoleBuilder.Export = {
       team: RB.roleTeam.value,
       characterType: RB.roleCharacterType.value,
       winCondition: document.getElementById('winCondition').value,
-      actions: [...RB.container.querySelectorAll('.action')].map(card => RB.Actions.read(card)),
-      buffs: document.getElementById('buffs').value,
-      debuffs: document.getElementById('debuffs').value
+      actions: [...RB.container.querySelectorAll('.action')].map(card => RB.Actions.read(card))
     };
     if (RB.Actions.getNonTrigger().length > 1) {
       data.simultaneous = RB.form.querySelector('[name="simultaneous"]:checked')?.value || 'no';

@@ -32,7 +32,5 @@
       "chooser": "Igrač",
       "effectDuration": "Do kraja dana"
     }
-  ],
-  "buffs": "Butler može glasati samo ako njegov izabrani igrač takođe glasa. Izbor se obnavlja svake noći.",
-  "debuffs": "Butler ne može izabrati sebe."
+  ]
 }

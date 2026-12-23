@@ -3,8 +3,6 @@
   "team": "Good",
   "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
-  "buffs": "",
-  "debuffs": "",
   "actions": [
     {
       "type": "Dobijanje informacije",

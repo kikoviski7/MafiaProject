@@ -176,6 +176,18 @@
             cursor: not-allowed;
         }
 
+        /* VIS-23 / VAL-12: štikla za povezivanje i zaključano povezano polje. */
+        .link-toggle {
+            margin-top: 6px;
+            color: #9fb3d1;
+        }
+
+        .field.linked select,
+        .field.linked input:not([type="checkbox"]) {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
         .action {
             border: 1px solid #424d60;
             background: #1b2330;

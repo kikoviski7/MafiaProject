@@ -20,7 +20,5 @@
       "repeatLimit": "",
       "repeatCooldown": ""
     }
-  ],
-  "buffs": "Jednom u igri, danju, javno bira igrača: ako je meta Demon, umire.",
-  "debuffs": "Ako meta nije Demon, ništa se ne dešava, a sposobnost je potrošena."
+  ]
 }

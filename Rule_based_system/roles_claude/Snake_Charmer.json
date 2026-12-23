@@ -20,7 +20,5 @@
       "repeatLimit": "",
       "repeatCooldown": ""
     }
-  ],
-  "buffs": "Svake noći bira živog igrača. Ako je meta Demon, menjaju uloge i timove: Snake Charmer postaje Evil Demon, a bivši Demon postaje Good Snake Charmer i trajno je korumpiran.",
-  "debuffs": "Posle zamene novi Snake Charmer više ne radi, jer je korumpiran."
+  ]
 }

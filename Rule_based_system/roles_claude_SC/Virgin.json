@@ -37,7 +37,5 @@
       "repeatLimit": "",
       "repeatCooldown": ""
     }
-  ],
-  "buffs": "Akcija #1 (trigger Drugo = prvi put kada je Virgin nominovan): narator obeležava igrača koji ga je nominovao. Akcija #2 (Custom = pogubljenje): ako je taj igrač Townsfolk, odmah se pogubljuje i dan se završava.",
-  "debuffs": "Samo prva nominacija se računa. Ako prvi nominator nije Townsfolk, sposobnost je potrošena bez efekta."
+  ]
 }

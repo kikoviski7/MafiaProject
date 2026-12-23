@@ -51,11 +51,15 @@ window.RoleBuilder.Summary = {
       const strong = document.createElement('strong'); strong.textContent = `Akcija ${index + 1}: ${a.type || 'Tip nije izabran'}`; box.appendChild(strong);
       const list = document.createElement('ul'); list.className = 'summary-list';
       const entries = [
-        ['Trigger', a.trigger], ['Trigger event', a.triggerEvent && a.triggerEvent.startsWith('actionFinished:') ? `Kada se završila akcija #${a.triggerEvent.split(':')[1]}` : a.triggerEvent], ['Team targeta', a.triggerTargetTeam],
+        ['Trigger', a.trigger], ['Trigger event', a.triggerEvent && a.triggerEvent.startsWith('actionFinished:') ? `Kada se završila akcija #${a.triggerEvent.split(':')[1]}` : a.triggerEvent], 
+        ['Trigger se odnosi na', a.triggerSubject && `Metu iz akcije #${a.triggerSubject.split(':')[1]}`],
+        ['Team targeta', a.triggerTargetTeam],
         ['Character Type targeta', a.triggerTargetCharacterType],
         ['Uslov nad akcijama mete', a.triggerActionMatch && `${a.triggerActionMatch} „${a.triggerActionType}"`], ['Faza korišćenja', a.phase], ['Pravilo faze', a.phaseRule],
         ['Broj faza (N)', a.phaseN], ['Broj korišćenja', a.uses], ['Maksimalan broj korišćenja', a.usesCount],
-        ['Trajanje efekta akcije', a.effectDuration], ['Novi tim uloge', a.changeTeam], ['Tip biranja mete', a.targetType],
+        ['Trajanje efekta akcije', a.effectDuration], ['Novi tim uloge', a.changeTeam],
+        ['Nova uloga mete', a.changeRole && ({ owner: 'Uloga vlasnika akcije', named: a.changeRoleName || 'Određena uloga', narrator: 'Narator određuje' }[a.changeRole]
+          || `Uloga mete iz akcije #${a.changeRole.split(':')[1]}`)], ['Tip biranja mete', a.targetType],
         ['Broj meta', a.targetCount], ['Ko bira', a.chooser], ['Koga može da odabere', a.targetWho],
         ['Izuzeci', a.targetExceptions && a.targetExceptions
           .map(value => RB.Targets.exceptionLabels[value] || `Meta iz akcije #${value.split(':')[1]}`).join(', ')],
@@ -69,7 +73,9 @@ window.RoleBuilder.Summary = {
         ['Team / Character Type ograničenje', a.targetRestriction], ['Pravac biranja suseda', a.direction],
         ['Udaljenost', a.distance], ['Koga na toj udaljenosti', a.neighborRange],
         ['Udaljenost samo preko živih', a.neighborAliveOnly], ['Limit ponavljanja iste mete', a.repeatLimit],
-        ['Broj narednih zabrana', a.repeatCooldown]
+        ['Broj narednih zabrana', a.repeatCooldown],
+        ['Povezana polja', a.linkedFields && Object.entries(a.linkedFields)
+          .map(([key, number]) => `${key} ← #${number}`).join(', ')]
       ];
       if (a.targetType && a.targetType.startsWith('targetAction:')) {
         entries.push(['Target akcije', `#${a.targetType.replace('targetAction:', '')}`]);
@@ -85,6 +91,5 @@ window.RoleBuilder.Summary = {
       box.appendChild(list); actionSection.appendChild(box);
     });
     summary.appendChild(actionSection);
-    addSection('Buffs & Debuffs', [['Buffs', document.getElementById('buffs').value], ['Debuffs', document.getElementById('debuffs').value]]);
   }
 };

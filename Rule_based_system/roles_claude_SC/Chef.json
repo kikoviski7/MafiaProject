@@ -17,7 +17,5 @@
       "infoScope": "Evil: parovi zlih igrača koji sede jedan pored drugog",
       "corrupted": false
     }
-  ],
-  "buffs": "Prve noći saznaje broj parova zlih igrača koji sede jedan pored drugog. Krug je zatvoren: prvi i poslednji igrač su susedi. Tri zla igrača zaredom čine dva para.",
-  "debuffs": "Samo prve noći."
+  ]
 }

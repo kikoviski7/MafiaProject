@@ -22,7 +22,5 @@
       "infoType": "Uloga mete",
       "corrupted": false
     }
-  ],
-  "buffs": "Svake noći osim prve saznaje ulogu igrača pogubljenog tog dana.",
-  "debuffs": "Ako tog dana niko nije pogubljen, ne saznaje ništa."
+  ]
 }

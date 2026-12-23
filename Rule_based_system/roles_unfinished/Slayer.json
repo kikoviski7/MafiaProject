@@ -32,7 +32,5 @@
       "targetCount": "1",
       "chooser": "targetAction:1"
     }
-  ],
-  "buffs": "Jednom tokom igre, Slayer može javno da proglasi metu. Ako je meta Demon, ona umire. Ako nije Demon, nema efekta.",
-  "debuffs": "Sposobnost može da se iskoristi samo jednom tokom igre."
+  ]
 }

@@ -18,7 +18,5 @@
       "repeatLimit": "",
       "repeatCooldown": ""
     }
-  ],
-  "buffs": "Kad god Demon napadne Soldiera, napad nema efekta.",
-  "debuffs": "Trigger važi samo kad je napadnuta meta sam Soldier, a napadač Demon. Pogubljenje i drugi izvori smrti mogu da ubiju Soldiera."
+  ]
 }

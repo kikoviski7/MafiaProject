@@ -23,7 +23,5 @@
       "infoType": "Tim mete",
       "corrupted": false
     }
-  ],
-  "buffs": "Svake noći saznaje tim svoja dva najbliža živa suseda, ali samo kao zbir: koliko ih je Evil (0, 1 ili 2). Mrtvi se preskaču.",
-  "debuffs": ""
+  ]
 }

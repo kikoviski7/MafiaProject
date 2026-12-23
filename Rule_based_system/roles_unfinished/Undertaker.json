@@ -18,7 +18,5 @@
       "infoType": "Uloga mete",
       "corrupted": false
     }
-  ],
-  "buffs": "Saznaje ulogu igrača koji je pogubljen prethodnog dana. Ako prethodnog dana nije bilo pogubljenja, ne dobija informaciju.",
-  "debuffs": ""
+  ]
 }

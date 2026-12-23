@@ -56,6 +56,8 @@ window.RoleBuilder.Components = (() => {
       card.querySelectorAll('.variableField:checked').forEach(box => {
         const element = card.querySelector(`[data-key="${box.dataset.field}"]`);
         if (element.closest('[hidden]')) return;
+        // CMP-10: povezano polje prati parametar izvora, nije poseban parametar.
+        if (box._inherited) return;
         const param = {
           name: box.dataset.field,
           action: k + 1,
@@ -108,14 +110,23 @@ window.RoleBuilder.Components = (() => {
       li.textContent = param.label;
       list.appendChild(li);
     });
+    // CMP-10: povezana polja koja se menjaju zajedno sa parametrom iznad.
+    [...RB.container.querySelectorAll('.action')].forEach((card, k) => {
+      card.querySelectorAll('.variableField:checked').forEach(box => {
+        const element = card.querySelector(`[data-key="${box.dataset.field}"]`);
+        if (!box._inherited || element.closest('[hidden]')) return;
+        const li = document.createElement('li');
+        li.className = 'summary-empty';
+        li.textContent = `↳ Akcija ${k + 1} · ${box.dataset.label} (povezano, menja se sa poljem iznad)`;
+        list.appendChild(li);
+      });
+    });
   }
 
   function build() {
     // CMP-02: komponenta su sve akcije iz forme.
     const { actions } = RB.Export.collect();
     if (!actions.length) throw new Error('Forma nema nijednu akciju.');
-    const untyped = actions.findIndex(action => !action.type);
-    if (untyped >= 0) throw new Error(`Akcija ${untyped + 1} nema izabran tip; izaberi ga ili ukloni akciju.`);
 
     const params = collectParams().map(({ param, element }) => {
       if (param.error) throw new Error(param.error);

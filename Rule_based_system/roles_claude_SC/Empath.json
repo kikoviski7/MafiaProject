@@ -24,7 +24,5 @@
       "infoScope": "Evil: koliko od dve mete pripada Evil timu (0, 1 ili 2)",
       "corrupted": false
     }
-  ],
-  "buffs": "Svake noći saznaje koliko njegova dva najbliža živa suseda pripada Evil timu. Mrtvi igrači se preskaču, pa susedi mogu biti dalje od jednog mesta.",
-  "debuffs": "Ne bira mete: mete su uvek najbliži živi susedi."
+  ]
 }

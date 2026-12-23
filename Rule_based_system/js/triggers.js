@@ -1,6 +1,15 @@
 // Logika za trigger akcije i prikaz njihovih polja.
 window.RoleBuilder = window.RoleBuilder || {};
 window.RoleBuilder.Triggers = {
+  // VIS-20: trigger eventi koji govore o meti; za njih se bira čija je to meta.
+  subjectEvents: [
+    'Neko poseti metu aktivne akcije',
+    'Neko napadne određenu metu',
+    'Meta umre',
+    'Target je određeni team ili Character Type',
+    'Meta ima akciju određenog tipa'
+  ],
+
   setup(card) {
     const trigger = card.querySelector('[data-key="trigger"]');
     const triggerFields = card.querySelector('.triggerFields');
@@ -13,6 +22,8 @@ window.RoleBuilder.Triggers = {
     const phaseNField = card.querySelector('.phaseNField');
     const triggerActionFields = card.querySelectorAll('.triggerActionFields');
     const triggerActionType = card.querySelector('[data-key="triggerActionType"]');
+    const triggerSubjectField = card.querySelector('.triggerSubjectField');
+    const triggerSubject = card.querySelector('[data-key="triggerSubject"]');
 
     // OPT-04: tipovi akcija mete su isti kao "Tip akcije" (bez praznog izbora).
     [...card.querySelector('[data-key="type"]').options]
@@ -27,6 +38,11 @@ window.RoleBuilder.Triggers = {
       } else {
         card._finishedActionCard = null;
       }
+
+      // VIS-20
+      const showSubject = trigger.checked && window.RoleBuilder.Triggers.subjectEvents.includes(value);
+      triggerSubjectField.hidden = !showSubject;
+      if (!showSubject) { triggerSubject.value = 'self'; card._subjectActionCard = null; }
 
       const show = trigger.checked && triggerEvent.value === 'Target je određeni team ili Character Type';
       triggerTargetFields.forEach(field => field.hidden = !show);
@@ -43,6 +59,15 @@ window.RoleBuilder.Triggers = {
         triggerActionType.selectedIndex = 0;
       }
       window.RoleBuilder.Summary.update();
+    }
+
+    // Referenca se pamti samo pri izboru; prenumerisanje radi updateTargetRefOptions (VAL-13).
+    function syncSubject() {
+      const value = triggerSubject.value;
+      const cards = [...window.RoleBuilder.container.querySelectorAll('.action')];
+      card._subjectActionCard = value.startsWith('targetAction:')
+        ? cards[Number(value.split(':')[1]) - 1] || null
+        : null;
     }
 
     function syncTrigger() {
@@ -64,6 +89,7 @@ window.RoleBuilder.Triggers = {
 
     trigger.addEventListener('change', syncTrigger);
     triggerEvent.addEventListener('change', syncEvent);
+    triggerSubject.addEventListener('change', syncSubject);
     syncTrigger();
   }
 };

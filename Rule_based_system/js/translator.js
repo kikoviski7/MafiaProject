@@ -27,6 +27,7 @@ window.RoleBuilder.Translator = (() => {
     const result = {};
     Object.entries(action).forEach(([key, value]) => {
       if (Array.isArray(value)) value = value.join(',');
+      else if (value && typeof value === 'object') value = JSON.stringify(Object.entries(value).sort());
       if (value === '' || value === null || value === undefined || value === false) return;
       result[key] = String(value);
     });
@@ -64,6 +65,10 @@ window.RoleBuilder.Translator = (() => {
     (action.targetExceptions || []).forEach(value => {
       if (String(value).startsWith('targetAction:')) refs.push(Number(value.split(':')[1]));
     });
+    // TRN-07: meta triggera, nova uloga i povezana polja takođe pokazuju na akcije.
+    if (String(action.triggerSubject || '').startsWith('targetAction:')) refs.push(Number(action.triggerSubject.split(':')[1]));
+    if (String(action.changeRole || '').startsWith('targetRole:')) refs.push(Number(action.changeRole.split(':')[1]));
+    Object.values(action.linkedFields || {}).forEach(number => refs.push(Number(number)));
     if (typeof action.falseInfo === 'string') {
       [...action.falseInfo.matchAll(/akcij\w* #(\d+)/gi)].forEach(m => refs.push(Number(m[1])));
     }
@@ -89,6 +94,16 @@ window.RoleBuilder.Translator = (() => {
       copy.targetExceptions = copy.targetExceptions.map(value => (String(value).startsWith('targetAction:')
         ? `targetAction:${lookup(Number(value.split(':')[1]))}` : value));
     }
+    if (String(copy.triggerSubject || '').startsWith('targetAction:')) {
+      copy.triggerSubject = `targetAction:${lookup(Number(copy.triggerSubject.split(':')[1]))}`;
+    }
+    if (String(copy.changeRole || '').startsWith('targetRole:')) {
+      copy.changeRole = `targetRole:${lookup(Number(copy.changeRole.split(':')[1]))}`;
+    }
+    if (copy.linkedFields && typeof copy.linkedFields === 'object') {
+      copy.linkedFields = Object.fromEntries(Object.entries(copy.linkedFields)
+        .map(([key, number]) => [key, lookup(Number(number))]));
+    }
     if (typeof copy.falseInfo === 'string') {
       copy.falseInfo = copy.falseInfo.replace(/(akcij\w* #)(\d+)/gi,
         (whole, prefix, number) => prefix + lookup(Number(number)));
@@ -107,11 +122,25 @@ window.RoleBuilder.Translator = (() => {
 
   // Komponenta -> akcije uloge koje počinju posle `offset` akcija.
   function expand(component, params, offset) {
-    const actions = shift(component.actions, offset);
+    const actions = component.actions.map(action => ({ ...action }));
     component.params.forEach(param => {
       actions[param.action - 1][param.field] = params[param.name] ?? '';
     });
-    return actions;
+    propagateLinks(actions);
+    return shift(actions, offset);
+  }
+
+  // CMP-10 / VAL-12: povezana polja (linkedFields) dobijaju vrednost izvora; izvor je uvek
+  // iznad, pa redom prolazak menja ceo lanac. Brojevi su lokalni (od 1, pre shift-a).
+  function propagateLinks(actions) {
+    actions.forEach(action => {
+      Object.entries(action.linkedFields || {}).forEach(([field, number]) => {
+        const source = actions[Number(number) - 1];
+        if (!source) return;
+        if (field in source) action[field] = source[field];
+        else delete action[field];
+      });
+    });
   }
 
   // Da li akcije od pozicije `index` odgovaraju komponenti? Vraća vrednosti parametara ili null.

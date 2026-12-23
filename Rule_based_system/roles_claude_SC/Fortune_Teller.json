@@ -42,7 +42,5 @@
       "falseInfo": "Igrač obeležen u akciji #1 (Red Herring) uvek daje odgovor DA"
     }
   ],
-  "buffs": "Akcija #1: prve noći narator tajno obeležava jednog dobrog igrača kao Red Herring. Akcija #2: svake noći Fortune Teller bira dva igrača i saznaje da li je bar jedan od njih Demon. Ako je među izabranima Red Herring, odgovor je DA.",
-  "debuffs": "Red Herring može biti i sam Fortune Teller.",
   "simultaneous": "yes"
 }

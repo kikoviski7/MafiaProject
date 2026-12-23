@@ -5,7 +5,7 @@
 Otvori `index.html` u modernom pregledaču. JavaScript fajlovi se učitavaju kao klasični skriptovi preko `defer`, tako da nije potreban build alat.
 
 Komponente (sposobnosti jednostavne verzije) čuvaju se u pregledaču i dostupne su pri svakom otvaranju.
-U novom pregledaču biblioteka je prazna: u naprednoj verziji, u „06 · Biblioteka komponenti",
+U novom pregledaču biblioteka je prazna: u naprednoj verziji, u „05 · Biblioteka komponenti",
 klikni „Uvezi biblioteku" i izaberi `components/osnovne.json`.
 
 ## Struktura

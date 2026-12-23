@@ -36,7 +36,5 @@
       "repeatLimit": "",
       "repeatCooldown": ""
     }
-  ],
-  "buffs": "Akcija #1: jednom u igri, tokom dana, Slayer javno bira igrača. Akcija #2 (Custom = ubistvo): ako je meta akcije #1 Demon, ona odmah umire.",
-  "debuffs": "Samo jednom u igri. Ako meta nije Demon, ništa se ne dešava, ali je sposobnost potrošena."
+  ]
 }
