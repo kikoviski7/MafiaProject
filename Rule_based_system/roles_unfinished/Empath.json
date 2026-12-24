@@ -17,7 +17,9 @@
       "chooser": "Igrač",
       "direction": "Levo i desno",
       "distance": "",
-      "infoType": "Broj parova team/Character Type",
+      "infoType": "Uloga mete",
+      "returnType": "Broj",
+      "countWhat": "neighborPairs",
       "infoScope": "Team",
       "corrupted": false
     }

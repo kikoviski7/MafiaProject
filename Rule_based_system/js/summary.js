@@ -57,7 +57,8 @@ window.RoleBuilder.Summary = {
         ['Character Type targeta', a.triggerTargetCharacterType],
         ['Uslov nad akcijama mete', a.triggerActionMatch && `${a.triggerActionMatch} „${a.triggerActionType}"`], ['Faza korišćenja', a.phase], ['Pravilo faze', a.phaseRule],
         ['Broj faza (N)', a.phaseN], ['Broj korišćenja', a.uses], ['Maksimalan broj korišćenja', a.usesCount],
-        ['Trajanje efekta akcije', a.effectDuration], ['Novi tim uloge', a.changeTeam],
+        ['Trajanje efekta akcije', a.effectDuration === 'Više faza'
+          ? `${a.effectDurationPhases} faza` : a.effectDuration], ['Novi tim uloge', a.changeTeam],
         ['Nova uloga mete', a.changeRole && ({ owner: 'Uloga vlasnika akcije', named: a.changeRoleName || 'Određena uloga', narrator: 'Narator određuje' }[a.changeRole]
           || `Uloga mete iz akcije #${a.changeRole.split(':')[1]}`)], ['Tip biranja mete', a.targetType],
         ['Broj meta', a.targetCount], ['Ko bira', a.chooser], ['Koga može da odabere', a.targetWho],
@@ -81,7 +82,7 @@ window.RoleBuilder.Summary = {
         entries.push(['Target akcije', `#${a.targetType.replace('targetAction:', '')}`]);
       }
       if (a.type === 'Dobijanje informacije') entries.push(
-        ['Vrsta informacije', a.infoType], ['Opseg informacije', a.infoScope],
+        ['Vrsta informacije', a.infoType], ['Povratna vrednost', a.returnType && RB.Actions.describeReturn(a)],
         ['Informacija može biti korumpirana', a.corrupted], ['Način korumpiranja', a.corruptionMethod], ['Lažna informacija', a.falseInfo]
       );
       entries.forEach(([label, value]) => {

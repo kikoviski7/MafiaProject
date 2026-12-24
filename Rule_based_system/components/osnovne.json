@@ -35,6 +35,7 @@
           "repeatLimit": "",
           "repeatCooldown": "",
           "infoType": "Uloga mete",
+          "returnType": "Uloga",
           "corrupted": true,
           "corruptionMethod": "Narator određuje",
           "falseInfo": ""
@@ -44,7 +45,7 @@
           "trigger": true,
           "triggerEvent": "actionFinished:1",
           "uses": "Jednom",
-          "effectDuration": "do kraja faze",
+          "effectDuration": "Do kraja faze",
           "targetType": "chooses",
           "targetWho": "Sebe",
           "actionMode": "passive",
@@ -68,6 +69,7 @@
           "repeatLimit": "",
           "repeatCooldown": "",
           "infoType": "Uloga mete",
+          "returnType": "Uloga",
           "corrupted": true,
           "corruptionMethod": "Unapred definisana informacija",
           "falseInfo": "Rezultat iz akcije #1"

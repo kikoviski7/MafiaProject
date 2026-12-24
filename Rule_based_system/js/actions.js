@@ -1,6 +1,41 @@
 // Kreiranje, sinhronizacija i citanje akcija.
 window.RoleBuilder = window.RoleBuilder || {};
 window.RoleBuilder.Actions = {
+  // OPT-10: oblici povratne vrednosti po vrsti informacije (prvi je podrazumevani).
+  // OPT-11: parovi susednih igrača postoje samo uz informacije o ulozi / timu.
+  returnOptions: {
+    returnTypes: {
+      'Nema informacije': ['Ništa'],
+      'Uloga mete': ['Uloga', 'Broj', 'Da/Ne'],
+      'Tim mete': ['Tim', 'Broj', 'Da/Ne'],
+      'Akcije koje meta može da izvrši': ['Akcija'],
+      'Ko je posetio metu': ['Igrač', 'Broj', 'Da/Ne'],
+      'Koga je meta posetila': ['Igrač', 'Broj', 'Da/Ne'],
+      'Koja akcija je izvršena nad metom': ['Akcija']
+    },
+    pairInfoTypes: ['Uloga mete', 'Tim mete'],
+    countWhat: [['players', 'Igrače'], ['neighborPairs', 'Parove susednih igrača']],
+    boolRules: {
+      any: 'bar jedan igrač ispunjava uslov', all: 'svi igrači ispunjavaju uslov',
+      none: 'nijedan igrač ne ispunjava uslov', sameTeam: 'su svi igrači u istom timu'
+    }
+  },
+
+  // Rečenica za rezime: npr. „Broj: parovi susednih igrača koji su Evil".
+  describeReturn(a) {
+    const R = this.returnOptions;
+    const condition = a.infoScopeTeam || (a.infoScopeCharacterTypes || []).join(' / ') || 'uslov nije izabran';
+    if (a.returnType === 'Broj') {
+      return a.countWhat === 'neighborPairs'
+        ? `Broj parova susednih igrača koji su oba ${condition}` : `Broj igrača koji su ${condition}`;
+    }
+    if (a.returnType === 'Da/Ne') {
+      const rule = R.boolRules[a.boolRule] || '';
+      return a.boolRule === 'sameTeam' ? `DA ako ${rule}` : `DA ako ${rule} (${condition})`;
+    }
+    return a.returnType;
+  },
+
   setup(card) {
     const type = card.querySelector('[data-key="type"]');
     const uses = card.querySelector('[data-key="uses"]');
@@ -12,35 +47,80 @@ window.RoleBuilder.Actions = {
     const corruptionFields = card.querySelectorAll('.corruptionFields');
     const infoType = card.querySelector('[data-key="infoType"]');
     const infoScopeField = card.querySelector('.infoScopeField');
+    const falseInfoField = card.querySelector('.falseInfoField');
     const effectDurationField = card.querySelector('.effectDurationField');
+    const effectDuration = card.querySelector('[data-key="effectDuration"]');
+    const effectDurationPhases = card.querySelector('[data-key="effectDurationPhases"]');
     const changeTeamField = card.querySelector('.changeTeamField');
     const changeRoleField = card.querySelector('.changeRoleField');
     const changeRole = card.querySelector('[data-key="changeRole"]');
     const changeRoleNameField = card.querySelector('.changeRoleNameField');
 
+    // OPT-10 / OPT-11 / VIS-27 / VIS-28: oblik povratne vrednosti zavisi od infoType-a.
+    function syncReturn() {
+      const R = window.RoleBuilder.Actions.returnOptions;
+      const returnType = card.querySelector('[data-key="returnType"]');
+      const countWhat = card.querySelector('[data-key="countWhat"]');
+      const boolRule = card.querySelector('[data-key="boolRule"]');
+      const fill = (select, options) => {
+        const previous = select.value;
+        select.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
+        if (options.some(([value]) => value === previous)) select.value = previous;
+      };
+      fill(returnType, (R.returnTypes[infoType.value] || []).map(value => [value, value]));
+      const pairs = R.pairInfoTypes.includes(infoType.value);
+      fill(countWhat, R.countWhat.filter(([value]) => pairs || value !== 'neighborPairs'));
+      const countField = card.querySelector('.countWhatField');
+      const boolField = card.querySelector('.boolRuleField');
+      countField.hidden = informationSection.hidden || returnType.value !== 'Broj';
+      if (countField.hidden) countWhat.selectedIndex = 0;
+      boolField.hidden = informationSection.hidden || returnType.value !== 'Da/Ne';
+      if (boolField.hidden) boolRule.value = 'any';
+      syncInfoScope();
+    }
+    // VIS-12 / VIS-24 / VAL-15 / OPT-12
     function syncInfoScope() {
-      infoScopeField.hidden = infoType.value !== 'Broj parova team/Character Type';
-      if (infoScopeField.hidden) card.querySelector('[data-key="infoScope"]').value = '';
+      const kind = card.querySelector('[data-key="infoScopeKind"]');
+      const team = card.querySelector('[data-key="infoScopeTeam"]');
+      const teamField = card.querySelector('.infoScopeTeamField');
+      const typesField = card.querySelector('.infoScopeCharacterTypesField');
+      const boxes = [...card.querySelectorAll('.infoScopeCharacterType')];
+      const returnType = card.querySelector('[data-key="returnType"]').value;
+      const boolRule = card.querySelector('[data-key="boolRule"]').value;
+      infoScopeField.hidden = informationSection.hidden
+        || !(returnType === 'Broj' || (returnType === 'Da/Ne' && boolRule !== 'sameTeam'));
+      const typeOption = kind.querySelector('option[value="characterType"]');
+      typeOption.hidden = typeOption.disabled = infoType.value === 'Tim mete';
+      if (infoScopeField.hidden || (typeOption.disabled && kind.value === 'characterType')) kind.value = '';
+      teamField.hidden = infoScopeField.hidden || kind.value !== 'team';
+      if (teamField.hidden) team.value = '';
+      typesField.hidden = infoScopeField.hidden || kind.value !== 'characterType';
+      if (typesField.hidden) boxes.forEach(box => { box.checked = false; });
+      const full = boxes.filter(box => box.checked).length >= 3;
+      boxes.forEach(box => { box.disabled = full && !box.checked; });
     }
     function syncInformation() {
       const show = type.value === 'Dobijanje informacije';
       informationSection.hidden = !show;
       if (!show) corrupted.checked = false;
       syncCorruption();
+      syncReturn();
       window.RoleBuilder.Summary.update();
     }
+    // VIS-13 / VIS-25
     function syncCorruption() {
       const show = type.value === 'Dobijanje informacije' && corrupted.checked;
+      const method = card.querySelector('[data-key="corruptionMethod"]');
       corruptionFields.forEach(field => field.hidden = !show);
-      if (!show) {
-        card.querySelector('[data-key="corruptionMethod"]').value = 'Narator određuje';
-        card.querySelector('[data-key="falseInfo"]').value = '';
-      }
+      if (!show) method.value = 'Narator određuje';
+      falseInfoField.hidden = !show || method.value !== 'Unapred definisana informacija';
+      if (falseInfoField.hidden) card.querySelector('[data-key="falseInfo"]').value = '';
     }
     function syncSpecificFields() {
       effectDurationField.hidden = !type.value || type.value === 'Dobijanje informacije';
       changeTeamField.hidden = type.value !== 'Menjanje tima';
-      if (effectDurationField.hidden) card.querySelector('[data-key="effectDuration"]').value = '';
+      if (effectDurationField.hidden) effectDuration.value = '';
+      syncDurationPhases();
       if (changeTeamField.hidden) card.querySelector('[data-key="changeTeam"]').value = '';
       // VIS-21
       changeRoleField.hidden = type.value !== 'Menjanje uloge';
@@ -58,6 +138,14 @@ window.RoleBuilder.Actions = {
       changeRoleNameField.hidden = changeRoleField.hidden || changeRole.value !== 'named';
       if (changeRoleNameField.hidden) card.querySelector('[data-key="changeRoleName"]').value = '';
     }
+    // VIS-26 / VAL-16
+    function syncDurationPhases() {
+      const field = card.querySelector('.effectDurationPhasesField');
+      field.hidden = effectDurationField.hidden || effectDuration.value !== 'Više faza';
+      const value = Math.trunc(Number(effectDurationPhases.value));
+      effectDurationPhases.value = field.hidden || effectDurationPhases.value === '' || !Number.isFinite(value)
+        ? '1' : String(Math.min(Math.max(value, 1), 15));
+    }
     function syncUses() {
       usesCountField.hidden = uses.value !== 'Više puta';
       if (usesCountField.hidden) card.querySelector('[data-key="usesCount"]').value = '';
@@ -68,10 +156,21 @@ window.RoleBuilder.Actions = {
       syncInformation(); syncSpecificFields(); window.RoleBuilder.Summary.update();
     });
     uses.addEventListener('change', syncUses);
+    effectDuration.addEventListener('change', syncDurationPhases);
+    effectDurationPhases.addEventListener('change', syncDurationPhases);
     changeRole.addEventListener('change', () => { rememberRoleRef(); syncRoleName(); });
     phaseRule.addEventListener('change', () => this.syncPhaseRule(card));
     corrupted.addEventListener('change', syncCorruption);
-    infoType.addEventListener('change', () => { syncInfoScope(); window.RoleBuilder.Summary.update(); });
+    card.querySelector('[data-key="corruptionMethod"]').addEventListener('change', syncCorruption);
+    infoType.addEventListener('change', () => { syncReturn(); window.RoleBuilder.Summary.update(); });
+    card.querySelector('[data-key="returnType"]').addEventListener('change', syncReturn);
+    card.querySelector('[data-key="boolRule"]').addEventListener('change', syncInfoScope);
+    card.querySelector('[data-key="infoScopeKind"]').addEventListener('change', syncInfoScope);
+    card.querySelectorAll('.infoScopeCharacterType').forEach(box => box.addEventListener('change', () => {
+      syncInfoScope(); window.RoleBuilder.Summary.update();
+    }));
+    card._syncInfoScope = syncInfoScope;
+    card._syncReturn = syncReturn;
     card.querySelectorAll('[data-key]').forEach(el => {
       el.addEventListener('input', () => window.RoleBuilder.Summary.update());
       el.addEventListener('change', () => window.RoleBuilder.Summary.update());
@@ -81,7 +180,7 @@ window.RoleBuilder.Actions = {
     window.RoleBuilder.Triggers.setup(card);
     window.RoleBuilder.Links.setup(card);
     window.RoleBuilder.Targets.setup(card);
-    syncInformation(); syncInfoScope(); syncSpecificFields(); syncUses();
+    syncInformation(); syncSpecificFields(); syncUses();
     this.syncPhaseRule(card);
   },
 
@@ -101,8 +200,10 @@ window.RoleBuilder.Actions = {
       result[el.dataset.key] = el.type === 'checkbox' ? el.checked : el.value;
     });
     const hiddenGroups = [
-      ['.informationSection', ['infoType', 'infoScope', 'corrupted', 'corruptionMethod', 'falseInfo']],
-      ['.infoScopeField', ['infoScope']],
+      ['.informationSection', ['infoType', 'returnType', 'countWhat', 'boolRule', 'infoScopeKind', 'infoScopeTeam',
+        'corrupted', 'corruptionMethod', 'falseInfo']],
+      ['.countWhatField', ['countWhat']], ['.boolRuleField', ['boolRule']],
+      ['.infoScopeField', ['infoScopeKind', 'infoScopeTeam']], ['.infoScopeTeamField', ['infoScopeTeam']],
       ['.targetSelectionFields', ['targetCount', 'chooser', 'targetWho', 'targetRestriction', 'direction', 'distance', 'neighborRange', 'neighborAliveOnly',
         'exceptTeam', 'exceptCharacterType', 'exceptNeighborDirection', 'exceptNeighborDistance', 'exceptNeighborRange',
         'exceptNeighborAliveOnly',
@@ -110,7 +211,8 @@ window.RoleBuilder.Actions = {
       ['.triggerTargetFields', ['triggerTargetTeam', 'triggerTargetCharacterType']],
       ['.triggerActionFields', ['triggerActionMatch', 'triggerActionType']],
       ['.triggerSubjectField', ['triggerSubject']],
-      ['.effectDurationField', ['effectDuration']], ['.changeTeamField', ['changeTeam']],
+      ['.effectDurationField', ['effectDuration', 'effectDurationPhases']],
+      ['.effectDurationPhasesField', ['effectDurationPhases']], ['.changeTeamField', ['changeTeam']],
       ['.changeRoleField', ['changeRole', 'changeRoleName']], ['.changeRoleNameField', ['changeRoleName']],
       ['.usesCountField', ['usesCount']], ['.phaseNField', ['phaseN']],
       ['.neighborFields', ['direction', 'distance', 'neighborRange', 'neighborAliveOnly']], ['.targetRestrictionField', ['targetRestriction']],
@@ -118,7 +220,7 @@ window.RoleBuilder.Actions = {
       ['.exceptNeighborFields', ['exceptNeighborDirection', 'exceptNeighborDistance', 'exceptNeighborRange', 'exceptNeighborAliveOnly']],
       ['.exceptNeighborDirectionField', ['exceptNeighborDirection']], ['.exceptNeighborAliveOnlyField', ['exceptNeighborAliveOnly']],
       ['.targetCountField', ['targetCount']], ['.chooserField', ['chooser']],
-      ['.corruptionFields', ['corruptionMethod', 'falseInfo']]
+      ['.corruptionFields', ['corruptionMethod', 'falseInfo']], ['.falseInfoField', ['falseInfo']]
     ];
     hiddenGroups.forEach(([selector, keys]) => {
       const section = card.querySelector(selector);
@@ -141,9 +243,22 @@ window.RoleBuilder.Actions = {
         ordered[key] = value;
         if (key === 'targetWho') ordered.targetExceptions = exceptions;
       });
-      return ordered;
+      return this.withCharacterTypes(card, ordered);
     }
-    return result;
+    return this.withCharacterTypes(card, result);
+  },
+
+  // EXP-06: štiklirani Character Type-ovi (VIS-24) idu kao lista odmah posle infoScopeKind.
+  withCharacterTypes(card, result) {
+    const field = card.querySelector('.infoScopeCharacterTypesField');
+    const types = [...card.querySelectorAll('.infoScopeCharacterType:checked')].map(box => box.value);
+    if (field.closest('[hidden]') || !types.length) return result;
+    const ordered = {};
+    Object.entries(result).forEach(([key, value]) => {
+      ordered[key] = value;
+      if (key === 'infoScopeKind') ordered.infoScopeCharacterTypes = types;
+    });
+    return ordered;
   },
 
   add() {

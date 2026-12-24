@@ -13,6 +13,8 @@
 //   set:     postavlja vrednosti polja
 //   prepend: dodaje vrednost na početak liste (bez duplikata); ako lista ne postoji,
 //            pravi je odmah posle polja `after`, da redosled ključeva bude kao u izvozu forme.
+//   insert:  dodaje polje odmah posle polja `after`, samo ako ga akcija još nema
+//            (`after` može biti i polje koje dodaje prethodni insert istog pravila).
 'use strict';
 
 const fs = require('fs');
@@ -32,24 +34,29 @@ function renameKeys(object, renames) {
   return result;
 }
 
+// Ubacuje novi ključ odmah posle `after` (na kraj ako `after` ne postoji).
+function insertAfter(result, key, value, after) {
+  const ordered = {};
+  Object.entries(result).forEach(([k, v]) => {
+    ordered[k] = v;
+    if (k === after) ordered[key] = value;
+  });
+  if (!(key in ordered)) ordered[key] = value;
+  Object.keys(result).forEach(k => delete result[k]);
+  Object.assign(result, ordered);
+}
+
 function applyToAction(action, migration) {
   const result = { ...renameKeys(action, migration.rename || {}), ...(migration.set || {}) };
 
   Object.entries(migration.prepend || {}).forEach(([key, { value, after }]) => {
     const list = [value, ...(Array.isArray(action[key]) ? action[key] : []).filter(v => v !== value)];
-    if (key in result) {
-      result[key] = list;
-      return;
-    }
-    // Ubacivanje novog ključa odmah posle `after`.
-    const ordered = {};
-    Object.entries(result).forEach(([k, v]) => {
-      ordered[k] = v;
-      if (k === after) ordered[key] = list;
-    });
-    if (!(key in ordered)) ordered[key] = list;
-    Object.keys(result).forEach(k => delete result[k]);
-    Object.assign(result, ordered);
+    if (key in result) result[key] = list;
+    else insertAfter(result, key, list, after);
+  });
+
+  Object.entries(migration.insert || {}).forEach(([key, { value, after }]) => {
+    if (!(key in result)) insertAfter(result, key, value, after);
   });
 
   return result;

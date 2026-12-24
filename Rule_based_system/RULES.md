@@ -45,7 +45,8 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 
 ### VIS-02
 - **KADA** `Tip akcije` (`type`) je izabran I NIJE „Dobijanje informacije"
-- **ONDA** PRIKAŽI `Koliko traje efekat akcije?` (`effectDuration`)
+- **ONDA** PRIKAŽI `Koliko traje efekat akcije?` (`effectDuration`: prazno / „Do kraja faze" / „Zauvek" / „Više faza")
+- **INAČE** `effectDuration` = prazno
 - **GDE** `js/actions.js` → `syncSpecificFields`
 
 ### VIS-03
@@ -106,14 +107,17 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **GDE** `js/targets.js` → `syncWho` (`targetCount`), `syncChooser` (`chooser`)
 
 ### VIS-12
-- **KADA** `Vrsta informacije` (`infoType`) = „Broj parova team/Character Type"
-- **ONDA** PRIKAŽI `O kom team/Character Type ili čemu?` (`infoScope`)
+- **KADA** `Šta akcija vraća?` (`returnType`) = „Broj", ILI `returnType` = „Da/Ne" I `boolRule` ≠ `sameTeam`
+- **ONDA** PRIKAŽI `Uslov: team ili Character Type?` (`infoScopeKind`: prazno / „team" / „characterType"; OPT-12)
+- **INAČE** `infoScopeKind` = prazno (pa su sakrivena i polja iz VIS-24)
+- **NAPOMENA** ranije se prikazivalo uz `infoType` „Broj parova team/Character Type", koji je uklonjen (M-18, M-19)
 - **GDE** `js/actions.js` → `syncInfoScope`
 
 ### VIS-13
 - **KADA** `type` = „Dobijanje informacije" I `Korumpiranje informacije` (`corrupted`) je štiklirano
-- **ONDA** PRIKAŽI `Kako se određuje lažna informacija?` (`corruptionMethod`) i `Lažna informacija / rezultat` (`falseInfo`)
-- **INAČE** `corruptionMethod` = „Narator određuje", `falseInfo` = prazno
+- **ONDA** PRIKAŽI `Kako se određuje lažna informacija?` (`corruptionMethod`)
+- **INAČE** `corruptionMethod` = „Narator određuje"
+- **NAPOMENA** `falseInfo` se prikazuje samo uz VIS-25
 - **GDE** `js/actions.js` → `syncCorruption`
 
 ### VIS-14
@@ -202,6 +206,42 @@ Nazivi polja su u formatu `Labela` (`data-key`).
   (obrisan, nije više trigger, drugi event a `triggerEvent` nije povezan)
 - **GDE** `js/links.js` → `groups`, `source`, `sync`
 
+### VIS-24
+- **KADA** `infoScopeKind` = „team"
+- **ONDA** PRIKAŽI `Koji team?` (`infoScopeTeam`: Good / Evil)
+- **KADA** `infoScopeKind` = „characterType"
+- **ONDA** PRIKAŽI štikle `Koji Character Type?` (Townsfolk, Outsider, Minion, Demon; VAL-15)
+- **INAČE** `infoScopeTeam` = prazno, sve štikle se poništavaju
+- **GDE** `js/actions.js` → `syncInfoScope`
+
+### VIS-25
+- **KADA** VIS-13 važi I `corruptionMethod` = „Unapred definisana informacija"
+- **ONDA** PRIKAŽI `Lažna informacija / rezultat` (`falseInfo`)
+- **INAČE** `falseInfo` = prazno (uz „Narator određuje" nema unapred definisanog rezultata)
+- **GDE** `js/actions.js` → `syncCorruption`
+
+### VIS-26
+- **KADA** VIS-02 važi I `effectDuration` = „Više faza"
+- **ONDA** PRIKAŽI `Koliko faza traje efekat?` (`effectDurationPhases`, VAL-16)
+- **INAČE** `effectDurationPhases` = 1 i ne izvozi se
+- **GDE** `js/actions.js` → `syncDurationPhases`
+
+### VIS-27
+- **KADA** VIS-01 važi I `returnType` = „Broj"
+- **ONDA** PRIKAŽI `Šta se broji?` (`countWhat`: `players` „Igrače" / `neighborPairs` „Parove susednih igrača"; OPT-11)
+- **ZNAČENJE** `players`: broje se igrači o kojima akcija daje informaciju (mete; bez mete svi igrači; uz
+  „Ko je posetio metu" / „Koga je meta posetila" posetioci / posećeni) koji ispunjavaju uslov (VIS-12) — Empath;
+  `neighborPairs`: broje se parovi susednih igrača (svi igrači) u kojima oba ispunjavaju uslov — Chef
+- **INAČE** `countWhat` = `players` i ne izvozi se
+- **GDE** `js/actions.js` → `syncReturn`
+
+### VIS-28
+- **KADA** VIS-01 važi I `returnType` = „Da/Ne"
+- **ONDA** PRIKAŽI `Kada je odgovor DA?` (`boolRule`): `any` bar jedan igrač ispunjava uslov (Fortune Teller),
+  `all` svi ispunjavaju uslov, `none` nijedan ne ispunjava uslov, `sameTeam` svi su u istom timu (Seamstress, bez uslova)
+- **INAČE** `boolRule` = `any` i ne izvozi se
+- **GDE** `js/actions.js` → `syncReturn`
+
 ---
 
 ## OPT — ponuđene opcije
@@ -255,6 +295,41 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **OSVEŽAVA SE** isto kao OPT-02
 - **GDE** `js/actions.js` → `updateTargetRefOptions`
 
+
+### OPT-09
+- **KADA** se kreira akcija
+- **ONDA** `Trigger event` (`triggerEvent`) nudi i „Početak partije": trigger se pokreće jednom, na početku igre,
+  pre prve faze; nema dodatnih polja (kao „Početak faze" i „Kraj faze")
+- **NAPOMENA** podrazumevani izbor ostaje „Početak faze" (prva opcija), pa se postojeći fajlovi ne menjaju
+- **GDE** `index.html`
+
+### OPT-10
+- **KADA** se promeni `Vrsta informacije` (`infoType`)
+- **ONDA** `Šta akcija vraća?` (`returnType`) nudi (prvi je podrazumevani):
+
+  | `infoType` | `returnType` |
+  |---|---|
+  | Nema informacije | Ništa |
+  | Uloga mete | Uloga, Broj, Da/Ne |
+  | Tim mete | Tim, Broj, Da/Ne |
+  | Akcije koje meta može da izvrši | Akcija |
+  | Ko je posetio metu | Igrač, Broj, Da/Ne |
+  | Koga je meta posetila | Igrač, Broj, Da/Ne |
+  | Koja akcija je izvršena nad metom | Akcija |
+- **INAČE** izabrani `returnType` ostaje samo ako je i dalje ponuđen
+- **ZNAČENJE** `infoType` kaže šta se gleda, `returnType` u kom obliku vlasnik dobija odgovor
+- **GDE** `js/actions.js` → `returnOptions`, `syncReturn`
+
+### OPT-11
+- **KADA** `infoType` NIJE „Uloga mete" ni „Tim mete"
+- **ONDA** `countWhat` NE nudi `neighborPairs` (parovi susednih igrača imaju smisla samo za ulogu / tim)
+- **GDE** `js/actions.js` → `returnOptions.pairInfoTypes`, `syncReturn`
+
+### OPT-12
+- **KADA** `infoType` = „Tim mete"
+- **ONDA** `infoScopeKind` NE nudi „Character Type" (informacija o timu ne otkriva Character Type);
+  ako je bio izabran, vraća se na prazno
+- **GDE** `js/actions.js` → `syncInfoScope`
 ---
 
 ## VAL — vrednosti
@@ -352,6 +427,16 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **ONDA** referenca prati istu akciju i broj se ažurira; inače `changeRole` = prazno
 - **GDE** `js/actions.js` → `updateTargetRefOptions`
 
+### VAL-15
+- **KADA** su štiklirana 3 Character Type-a u `Koji Character Type?` (VIS-24)
+- **ONDA** četvrta štikla je ONEMOGUĆENA (sva 4 = svi igrači, to nije informacija); odštikliravanje je ponovo omogućava
+- **GDE** `js/actions.js` → `syncInfoScope`
+
+### VAL-16
+- **KADA** se unosi `Koliko faza traje efekat?` (`effectDurationPhases`)
+- **ONDA** OBAVEZNO: ceo broj od 1 do 15 (decimalni se skraćuje, van opsega se svodi na granicu, prazno postaje 1)
+- **GDE** `index.html` (`min`/`max`/`value`); `js/actions.js` → `syncDurationPhases`
+
 ---
 
 ## EXP — izvoz
@@ -383,6 +468,12 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 - **ONDA** izvozi se `linkedFields`: `{ "polje": n }`, n = redni broj izvorne akcije
   (npr. `{"triggerTargetCharacterType": 2}`); povezana polja se izvoze i sa svojom vrednošću
 - **GDE** `js/links.js` → `read`; `js/actions.js` → `read`
+
+### EXP-06
+- **KADA** je štikliran bar jedan Character Type (VIS-24) I polje je vidljivo
+- **ONDA** izvozi se `infoScopeCharacterTypes` kao lista (npr. `["Minion", "Demon"]`), odmah posle `infoScopeKind`
+- **INAČE** `infoScopeCharacterTypes` se NE izvozi
+- **GDE** `js/actions.js` → `withCharacterTypes`
 
 ---
 
@@ -440,9 +531,11 @@ Nazivi polja su u formatu `Labela` (`data-key`).
 
 ### IMP-10
 - **KADA** `targetRestriction`, `triggerTargetCharacterType`, `neighborRange`, `exceptTeam`, `exceptCharacterType`,
-  `exceptNeighborDirection` ili `exceptNeighborRange` NIJE jedna od opcija koje forma nudi (OPT-06, VIS-10, VIS-17)
+  `exceptNeighborDirection`, `exceptNeighborRange`, `infoType`, `returnType`, `countWhat`, `boolRule`, `infoScopeKind`,
+  `infoScopeTeam`, `effectDuration` ili `effectDurationPhases`
+  NIJE jedna od opcija koje forma nudi (OPT-06, OPT-10 – OPT-12, VIS-10, VIS-17)
 - **ONDA** ODBIJ uvoz
-- **GDE** `js/import.js` → `apply` (`targetWho` se upisuje pre ostalih polja, da bi opcije postojale)
+- **GDE** `js/import.js` → `apply` (`targetWho` i `infoType` se upisuju pre ostalih polja, da bi opcije postojale)
 ### IMP-11
 - **KADA** akcija ima `chooser` ≠ „Igrač", a polje je skriveno (VIS-11 „Sebe" ili VIS-19 određene mete)
 - **ONDA** prekini uvoz sa greškom (npr. stari Empath sa `"chooser": "Narator"`; fajl se ispravlja ručno)
@@ -459,6 +552,23 @@ Nazivi polja su u formatu `Labela` (`data-key`).
   vrednosti dva polja se razlikuju, ili su polja iste grupe povezana sa različitim akcijama
 - **ONDA** ODBIJ uvoz
 - **GDE** `js/import.js` → `validate`, `apply`; `js/links.js` → `link`
+
+### IMP-14
+- **KADA** akcija ima staro polje `infoScope` (slobodan tekst)
+- **ONDA** ODBIJ uvoz; „Good"/„Evil" se prevode alatom iz migrations/ (M-13, M-14), ostalo se bira ponovo u formi
+- **GDE** `js/import.js` → `validate`
+
+### IMP-15
+- **KADA** `infoScopeCharacterTypes` nije lista, ILI sadrži vrednost koja nije Character Type, ILI polje nije prikazano
+  (VIS-24), ILI ima više od 3 vrednosti (VAL-15)
+- **ONDA** ODBIJ uvoz
+- **GDE** `js/import.js` → `validate`, `apply`
+
+### IMP-16
+- **KADA** akcija ima `type` = „Dobijanje informacije" I nema `returnType`
+- **ONDA** ODBIJ uvoz, sa uputstvom da se fajl prevede sa `migrations/migrate.js` (M-18 – M-26 dodaju podrazumevani
+  `returnType` po OPT-10; stari „Broj parova team/Character Type" postaje „Tim mete" / „Uloga mete" + Broj + `neighborPairs`)
+- **GDE** `js/import.js` → `validate` (važi i na jednostavnoj stranici)
 
 ---
 
@@ -537,8 +647,8 @@ Komponenta nije deo uloge: JSON uloge ostaje čist napredni format.
 
 ### CMP-03
 - **KADA** polje JESTE padajući meni ili broj I NIJE jedno od: `type`, `trigger`, `triggerEvent`, `phaseRule`,
-  `uses`, `targetType`, `targetWho`, `chooser`, `infoType`, `corrupted`, `falseInfo`, `effectDuration`, `infoScope`,
-  `triggerSubject`, `changeRole`, `changeRoleName`
+  `uses`, `targetType`, `targetWho`, `chooser`, `infoType`, `corrupted`, `corruptionMethod`, `falseInfo`,
+  `effectDuration`, `infoScopeKind`, `returnType`, `boolRule`, `triggerSubject`, `changeRole`, `changeRoleName`
 - **ONDA** polje može biti promenljivo (parametar)
 - **ZNAČENJE** zabranjena su polja koja menjaju vidljivost drugih polja (struktura se u simple modu ne menja),
   reference između akcija, i slobodan tekst; jedno polje = jedan nezavisan parametar
@@ -596,6 +706,12 @@ Komponenta nije deo uloge: JSON uloge ostaje čist napredni format.
 - **ODBIJ** komponentu (čuvanje / uvoz biblioteke) čiji je parametar na povezanom polju
 - **GDE** `js/links.js` → `syncVariable`; `js/components.js` → `collectParams`, `refresh`;
   `js/translator.js` → `expand`, `propagateLinks`; `js/library.js` → `validate`
+
+### CMP-11
+- **KADA** se komponenta čuva ili uvozi I neka njena akcija ima `type` = „Dobijanje informacije" bez `returnType`
+- **ONDA** ODBIJ (isto kao IMP-16; komponenta napravljena pre uvođenja `returnType` se pravi ponovo
+  ili ponovo uvozi iz `components/osnovne.json`)
+- **GDE** `js/library.js` → `validate`
 
 ---
 

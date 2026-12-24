@@ -16,6 +16,7 @@
       "targetCount": "1",
       "chooser": "Narator",
       "infoType": "Uloga mete",
+      "returnType": "Uloga",
       "corrupted": false
     }
   ]

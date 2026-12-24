@@ -59,6 +59,11 @@ window.RoleBuilder.Import = {
         who.value = actionData.targetWho;
         who.dispatchEvent(new Event('change'));
       }
+      // Opcije za returnType, countWhat i infoScopeKind zavise od infoType (OPT-10 – OPT-12).
+      if (actionData.infoType !== undefined) {
+        card.querySelector('[data-key="infoType"]').value = actionData.infoType;
+        card._syncReturn();
+      }
 
       Object.entries(actionData).forEach(([key, value]) => {
         if (key === 'chooser') return;
@@ -87,13 +92,26 @@ window.RoleBuilder.Import = {
 
     // IMP-10: vrednosti koje padajući meni ne nudi (npr. stari slobodan tekst) se ne prihvataju.
     cards.forEach((card, index) => {
-      ['targetRestriction', 'triggerTargetCharacterType', 'neighborRange'].forEach(key => {
+      ['targetRestriction', 'triggerTargetCharacterType', 'neighborRange', 'infoType', 'returnType', 'countWhat',
+        'boolRule', 'infoScopeKind', 'infoScopeTeam', 'effectDuration', 'effectDurationPhases'].forEach(key => {
         const value = data.actions[index][key];
         const element = card.querySelector(`[data-key="${key}"]`);
         if (value === undefined || value === '' || element.closest('[hidden]')) return;
         if (element.value !== String(value)) {
           throw new Error(`Akcija ${index + 1}: „${value}" nije ponuđena vrednost za ${key}.`);
         }
+      });
+    });
+
+    // IMP-15: Character Type-ovi koje informacija broji (VIS-24); forma ih prihvata samo ako su prikazani (VAL-15).
+    cards.forEach((card, index) => {
+      (data.actions[index].infoScopeCharacterTypes || []).forEach(value => {
+        const box = [...card.querySelectorAll('.infoScopeCharacterType')].find(b => b.value === value);
+        if (!box || box.closest('[hidden]') || box.disabled) {
+          throw new Error(`Akcija ${index + 1}: Character Type „${value}" ne može biti izabran (najviše 3, uz „Character Type").`);
+        }
+        box.checked = true;
+        card._syncInfoScope();
       });
     });
 
@@ -325,6 +343,27 @@ window.RoleBuilder.Import = {
             throw new Error(`Akcija ${index + 1} ima izuzetak za akciju koja ne bira metu.`);
           }
         });
+      }
+
+      // IMP-14: stari slobodan tekst „infoScope" je zamenjen sa infoScopeKind / infoScopeTeam / infoScopeCharacterTypes.
+      if (action.infoScope !== undefined) {
+        const value = String(action.infoScope);
+        throw new Error(['Good', 'Evil'].includes(value)
+          ? `Akcija ${index + 1} ima staro polje „infoScope" („${value}"). Prevedi fajl sa migrations/migrate.js.`
+          : `Akcija ${index + 1} ima staro polje „infoScope" („${value}"), koje migrations/migrate.js ne prevodi ` +
+            '(samo Good i Evil). Zameni ga ručno: "infoScopeKind": "team" + "infoScopeTeam", ili ' +
+            '"infoScopeKind": "characterType" + "infoScopeCharacterTypes": [...].'
+        );
+      }
+      // IMP-16: akcija koja daje informaciju mora da kaže šta vraća; stari zapisi se prevode alatom.
+      if (action.type === 'Dobijanje informacije' && action.returnType === undefined) {
+        throw new Error(
+          `Akcija ${index + 1} nema polje „returnType" (šta akcija vraća). ` +
+          'Ako je fajl u starom zapisu, prevedi ga sa migrations/migrate.js.'
+        );
+      }
+      if (action.infoScopeCharacterTypes !== undefined && !Array.isArray(action.infoScopeCharacterTypes)) {
+        throw new Error(`Akcija ${index + 1}: infoScopeCharacterTypes mora biti lista.`);
       }
 
       // IMP-12: "Meta iz akcije #n" / "Uloga mete iz akcije #n" pokazuju na akciju iznad koja bira metu.

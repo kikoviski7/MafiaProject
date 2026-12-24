@@ -295,6 +295,7 @@
                         <select data-key="triggerEvent">
                             <option>Početak faze</option>
                             <option>Kraj faze</option>
+                            <option>Početak partije</option>
                             <option>Neko poseti metu aktivne akcije</option>
                             <option>Neko napadne određenu metu</option>
                             <option>Neko umre</option>
@@ -403,7 +404,18 @@
 
                     <div class="field effectDurationField" hidden>
                         <label>Koliko traje efekat akcije?</label>
-                        <input data-key="effectDuration" placeholder="npr. do kraja faze, 2 faze, trajno">
+                        <select data-key="effectDuration">
+                            <option value="">Izaberi trajanje</option>
+                            <option>Do kraja faze</option>
+                            <option>Zauvek</option>
+                            <option>Više faza</option>
+                        </select>
+                    </div>
+
+                    <!-- VAL-16: obavezan ceo broj od 1 do 15. -->
+                    <div class="field effectDurationPhasesField" hidden>
+                        <label>Koliko faza traje efekat?</label>
+                        <input data-key="effectDurationPhases" type="number" min="1" max="15" step="1" value="1">
                     </div>
 
                     <div class="field changeTeamField" hidden>
@@ -725,7 +737,6 @@
 
                         <select data-key="infoType">
                             <option>Nema informacije</option>
-                            <option>Broj parova team/Character Type</option>
                             <option>Uloga mete</option>
                             <option>Tim mete</option>
                             <option>Akcije koje meta može da izvrši</option>
@@ -736,10 +747,75 @@
                     </div>
 
 
-                    <div class="field infoScopeField" hidden>
-                        <label>O kom team/Character Type ili čemu?</label>
+                    <!-- OPT-10: ponuđeni oblici zavise od infoType-a. -->
+                    <div class="field returnTypeField">
+                        <label>Šta akcija vraća?</label>
 
-                        <input data-key="infoScope" placeholder="Opciono: preciziraj opseg">
+                        <select data-key="returnType"></select>
+                        <span class="hint">
+                            Oblik u kom vlasnik dobija informaciju: uloga, tim, igrač, akcija, broj ili da/ne.
+                        </span>
+                    </div>
+
+
+                    <!-- VIS-27 / OPT-11 -->
+                    <div class="field countWhatField" hidden>
+                        <label>Šta se broji?</label>
+
+                        <select data-key="countWhat"></select>
+                        <span class="hint">
+                            Broje se mete akcije (bez mete: svi igrači; uz posete: posetioci) koji ispunjavaju uslov.
+                            Par susednih igrača se broji kad oba ispunjavaju uslov (Chef).
+                        </span>
+                    </div>
+
+
+                    <!-- VIS-28 -->
+                    <div class="field boolRuleField" hidden>
+                        <label>Kada je odgovor DA?</label>
+
+                        <select data-key="boolRule">
+                            <option value="any">Bar jedan igrač ispunjava uslov</option>
+                            <option value="all">Svi igrači ispunjavaju uslov</option>
+                            <option value="none">Nijedan igrač ne ispunjava uslov</option>
+                            <option value="sameTeam">Svi igrači su u istom timu</option>
+                        </select>
+                    </div>
+
+
+                    <!-- VIS-12 / OPT-12 -->
+                    <div class="field infoScopeField" hidden>
+                        <label>Uslov: team ili Character Type?</label>
+
+                        <select data-key="infoScopeKind">
+                            <option value="">Izaberi</option>
+                            <option value="team">Team</option>
+                            <option value="characterType">Character Type</option>
+                        </select>
+                    </div>
+
+
+                    <div class="field infoScopeTeamField" hidden>
+                        <label>Koji team?</label>
+
+                        <select data-key="infoScopeTeam">
+                            <option value="">Izaberi team</option>
+                            <option>Good</option>
+                            <option>Evil</option>
+                        </select>
+                    </div>
+
+
+                    <!-- VAL-15: najviše 3 od 4 Character Type-a. -->
+                    <div class="field full infoScopeCharacterTypesField" hidden>
+                        <label>Koji Character Type? (jedan ili više, najviše 3)</label>
+
+                        <div class="checks">
+                            <label class="check"><input type="checkbox" class="infoScopeCharacterType" value="Townsfolk"> Townsfolk</label>
+                            <label class="check"><input type="checkbox" class="infoScopeCharacterType" value="Outsider"> Outsider</label>
+                            <label class="check"><input type="checkbox" class="infoScopeCharacterType" value="Minion"> Minion</label>
+                            <label class="check"><input type="checkbox" class="infoScopeCharacterType" value="Demon"> Demon</label>
+                        </div>
                     </div>
 
 
@@ -769,10 +845,10 @@
                     </div>
 
 
-                    <div class="field corruptionFields" hidden>
+                    <div class="field falseInfoField" hidden>
                         <label>Lažna informacija / rezultat</label>
 
-                        <input data-key="falseInfo" placeholder="Definiši rezultat ako je unapred određen">
+                        <input data-key="falseInfo" placeholder="Definiši unapred određen rezultat">
                     </div>
 
                 </div>

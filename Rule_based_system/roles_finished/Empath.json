@@ -22,9 +22,12 @@
       "repeatLimit": "",
       "repeatCooldown": "",
       "infoType": "Tim mete",
+      "returnType": "Broj",
+      "countWhat": "players",
+      "infoScopeKind": "team",
+      "infoScopeTeam": "Evil",
       "corrupted": true,
-      "corruptionMethod": "Narator određuje",
-      "falseInfo": ""
+      "corruptionMethod": "Narator određuje"
     }
   ]
 }

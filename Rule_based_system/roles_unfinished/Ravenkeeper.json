@@ -15,6 +15,7 @@
       "targetCount": "1",
       "chooser": "Igrač",
       "infoType": "Uloga mete",
+      "returnType": "Uloga",
       "corrupted": false
     }
   ]

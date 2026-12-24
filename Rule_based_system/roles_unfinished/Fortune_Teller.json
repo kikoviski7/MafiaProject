@@ -15,8 +15,13 @@
       "targetWho": "Sve",
       "targetCount": "2",
       "chooser": "Igrač",
-      "infoType": "Da li je meta određeni team ili kategorija",
-      "infoScope": "Category",
+      "infoType": "Uloga mete",
+      "returnType": "Broj",
+      "countWhat": "neighborPairs",
+      "infoScopeKind": "characterType",
+      "infoScopeCharacterTypes": [
+        "Demon"
+      ],
       "corrupted": false
     }
   ]

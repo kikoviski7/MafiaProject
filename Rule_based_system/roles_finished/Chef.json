@@ -1,5 +1,5 @@
 {
-  "name": "Washerwoman",
+  "name": "Chef",
   "team": "Good",
   "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
@@ -11,18 +11,15 @@
       "phase": "night",
       "phaseRule": "Svaki put kada je faza aktivna",
       "uses": "Jednom",
-      "targetType": "chooses",
-      "targetWho": "Sve",
-      "targetExceptions": [
-        "self"
-      ],
-      "targetCount": "2",
-      "actionMode": "passive",
-      "chooser": "Narator",
-      "repeatLimit": "",
-      "repeatCooldown": "",
-      "infoType": "Uloga mete",
-      "corrupted": false
+      "targetType": "none",
+      "actionMode": "active",
+      "infoType": "Tim mete",
+      "returnType": "Broj",
+      "countWhat": "neighborPairs",
+      "infoScopeKind": "team",
+      "infoScopeTeam": "Evil",
+      "corrupted": true,
+      "corruptionMethod": "Narator određuje"
     }
   ]
 }

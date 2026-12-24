@@ -142,6 +142,217 @@
       "set": {
         "targetWho": "Samo određeni Character Type"
       }
+    },
+    {
+      "id": "M-13",
+      "description": "Slobodan tekst „infoScope\" = „Good\" postaje izbor: infoScopeKind „team\" + infoScopeTeam „Good\".",
+      "scope": "action",
+      "when": {
+        "infoScope": "Good"
+      },
+      "rename": {
+        "infoScope": "infoScopeKind"
+      },
+      "set": {
+        "infoScopeKind": "team",
+        "infoScopeTeam": "Good"
+      }
+    },
+    {
+      "id": "M-14",
+      "description": "Slobodan tekst „infoScope\" = „Evil\" postaje izbor: infoScopeKind „team\" + infoScopeTeam „Evil\".",
+      "scope": "action",
+      "when": {
+        "infoScope": "Evil"
+      },
+      "rename": {
+        "infoScope": "infoScopeKind"
+      },
+      "set": {
+        "infoScopeKind": "team",
+        "infoScopeTeam": "Evil"
+      }
+    },
+    {
+      "id": "M-15",
+      "description": "Trajanje efekta je sada izbor: „do kraja faze\" postaje „Do kraja faze\".",
+      "scope": "action",
+      "when": {
+        "effectDuration": "do kraja faze"
+      },
+      "set": {
+        "effectDuration": "Do kraja faze"
+      }
+    },
+    {
+      "id": "M-16",
+      "description": "Trajanje efekta je sada izbor: „Trajno\" postaje „Zauvek\".",
+      "scope": "action",
+      "when": {
+        "effectDuration": "Trajno"
+      },
+      "set": {
+        "effectDuration": "Zauvek"
+      }
+    },
+    {
+      "id": "M-17",
+      "description": "Trajanje efekta je sada izbor: „Trajan\" postaje „Zauvek\".",
+      "scope": "action",
+      "when": {
+        "effectDuration": "Trajan"
+      },
+      "set": {
+        "effectDuration": "Zauvek"
+      }
+    },
+    {
+      "id": "M-18",
+      "description": "Vrsta informacije „Broj parova team/Character Type\" (team) postaje „Tim mete\" koji vraća broj parova susednih igrača (OPT-10, OPT-11).",
+      "scope": "action",
+      "when": {
+        "infoType": "Broj parova team/Character Type",
+        "infoScopeKind": "team"
+      },
+      "set": {
+        "infoType": "Tim mete"
+      },
+      "insert": {
+        "returnType": {
+          "value": "Broj",
+          "after": "infoType"
+        },
+        "countWhat": {
+          "value": "neighborPairs",
+          "after": "returnType"
+        }
+      }
+    },
+    {
+      "id": "M-19",
+      "description": "Vrsta informacije „Broj parova team/Character Type\" (Character Type ili bez izbora) postaje „Uloga mete\" koja vraća broj parova susednih igrača (OPT-10, OPT-11).",
+      "scope": "action",
+      "when": {
+        "infoType": "Broj parova team/Character Type"
+      },
+      "set": {
+        "infoType": "Uloga mete"
+      },
+      "insert": {
+        "returnType": {
+          "value": "Broj",
+          "after": "infoType"
+        },
+        "countWhat": {
+          "value": "neighborPairs",
+          "after": "returnType"
+        }
+      }
+    },
+    {
+      "id": "M-20",
+      "description": "Akcija sa vrstom informacije „Nema informacije\" bez „returnType\" dobija podrazumevani oblik „Ništa\" (OPT-10, IMP-16).",
+      "scope": "action",
+      "when": {
+        "type": "Dobijanje informacije",
+        "infoType": "Nema informacije"
+      },
+      "insert": {
+        "returnType": {
+          "value": "Ništa",
+          "after": "infoType"
+        }
+      }
+    },
+    {
+      "id": "M-21",
+      "description": "Akcija sa vrstom informacije „Uloga mete\" bez „returnType\" dobija podrazumevani oblik „Uloga\" (OPT-10, IMP-16).",
+      "scope": "action",
+      "when": {
+        "type": "Dobijanje informacije",
+        "infoType": "Uloga mete"
+      },
+      "insert": {
+        "returnType": {
+          "value": "Uloga",
+          "after": "infoType"
+        }
+      }
+    },
+    {
+      "id": "M-22",
+      "description": "Akcija sa vrstom informacije „Tim mete\" bez „returnType\" dobija podrazumevani oblik „Tim\" (OPT-10, IMP-16).",
+      "scope": "action",
+      "when": {
+        "type": "Dobijanje informacije",
+        "infoType": "Tim mete"
+      },
+      "insert": {
+        "returnType": {
+          "value": "Tim",
+          "after": "infoType"
+        }
+      }
+    },
+    {
+      "id": "M-23",
+      "description": "Akcija sa vrstom informacije „Akcije koje meta može da izvrši\" bez „returnType\" dobija podrazumevani oblik „Akcija\" (OPT-10, IMP-16).",
+      "scope": "action",
+      "when": {
+        "type": "Dobijanje informacije",
+        "infoType": "Akcije koje meta može da izvrši"
+      },
+      "insert": {
+        "returnType": {
+          "value": "Akcija",
+          "after": "infoType"
+        }
+      }
+    },
+    {
+      "id": "M-24",
+      "description": "Akcija sa vrstom informacije „Ko je posetio metu\" bez „returnType\" dobija podrazumevani oblik „Igrač\" (OPT-10, IMP-16).",
+      "scope": "action",
+      "when": {
+        "type": "Dobijanje informacije",
+        "infoType": "Ko je posetio metu"
+      },
+      "insert": {
+        "returnType": {
+          "value": "Igrač",
+          "after": "infoType"
+        }
+      }
+    },
+    {
+      "id": "M-25",
+      "description": "Akcija sa vrstom informacije „Koga je meta posetila\" bez „returnType\" dobija podrazumevani oblik „Igrač\" (OPT-10, IMP-16).",
+      "scope": "action",
+      "when": {
+        "type": "Dobijanje informacije",
+        "infoType": "Koga je meta posetila"
+      },
+      "insert": {
+        "returnType": {
+          "value": "Igrač",
+          "after": "infoType"
+        }
+      }
+    },
+    {
+      "id": "M-26",
+      "description": "Akcija sa vrstom informacije „Koja akcija je izvršena nad metom\" bez „returnType\" dobija podrazumevani oblik „Akcija\" (OPT-10, IMP-16).",
+      "scope": "action",
+      "when": {
+        "type": "Dobijanje informacije",
+        "infoType": "Koja akcija je izvršena nad metom"
+      },
+      "insert": {
+        "returnType": {
+          "value": "Akcija",
+          "after": "infoType"
+        }
+      }
     }
   ]
 }

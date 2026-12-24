@@ -24,8 +24,8 @@ window.RoleBuilder.Library = (() => {
   // pokazuju na druge akcije, ili su slobodan tekst.
   const forbiddenFields = [
     'type', 'trigger', 'triggerEvent', 'phaseRule', 'uses', 'targetType', 'targetWho',
-    'chooser', 'infoType', 'corrupted', 'falseInfo', 'effectDuration', 'infoScope',
-    'triggerSubject', 'changeRole', 'changeRoleName'
+    'chooser', 'infoType', 'corrupted', 'corruptionMethod', 'falseInfo', 'effectDuration', 'infoScopeKind',
+    'returnType', 'boolRule', 'triggerSubject', 'changeRole', 'changeRoleName'
   ];
 
   function read() {
@@ -61,6 +61,10 @@ window.RoleBuilder.Library = (() => {
           throw new Error(`${where}: akcija ${index + 1} pokazuje na akciju van komponente.`);
         }
       });
+      // CMP-11: kao IMP-16, akcija koja daje informaciju mora imati returnType.
+      if (action.type === 'Dobijanje informacije' && action.returnType === undefined) {
+        throw new Error(`${where}: akcija ${index + 1} nema „returnType" (šta akcija vraća); napravi komponentu ponovo.`);
+      }
     });
 
     const names = new Set();

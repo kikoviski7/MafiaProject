@@ -1,24 +1,31 @@
 {
-  "name": "Slayer",
+  "name": "Seamstress",
   "team": "Good",
   "characterType": "Townsfolk",
   "winCondition": "Pobeđuje sa dobrim timom.",
   "actions": [
     {
-      "type": "Custom akcija",
+      "type": "Dobijanje informacije",
       "trigger": false,
       "triggerEvent": "Početak faze",
-      "phase": "discussion",
+      "phase": "night",
       "phaseRule": "Svaki put kada je faza aktivna",
       "uses": "Jednom",
-      "effectDuration": "Trajno",
       "targetType": "chooses",
       "targetWho": "Sve",
-      "targetCount": "1",
+      "targetExceptions": [
+        "self"
+      ],
+      "targetCount": "2",
       "actionMode": "active",
       "chooser": "Igrač",
       "repeatLimit": "",
-      "repeatCooldown": ""
+      "repeatCooldown": "",
+      "infoType": "Tim mete",
+      "returnType": "Da/Ne",
+      "boolRule": "sameTeam",
+      "corrupted": true,
+      "corruptionMethod": "Narator određuje"
     }
   ]
 }

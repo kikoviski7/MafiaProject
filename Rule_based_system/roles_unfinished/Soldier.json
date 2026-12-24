@@ -9,7 +9,7 @@
       "trigger": false,
       "triggerEvent": "Napad na igrača",
       "uses": "Beskonačno",
-      "effectDuration": "Trajno",
+      "effectDuration": "Zauvek",
       "targetType": "chooses",
       "targetWho": "Sebe",
       "targetCount": "1",
